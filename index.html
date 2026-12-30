@@ -616,7 +616,7 @@
             <input id="login-id" type="text" placeholder="Student Name / ID / Admin ID" required
               class="w-full bg-transparent border border-plum-border focus:border-magenta rounded-xl px-4 py-3.5 text-white placeholder-[#B89CA6] text-[15px] outline-none transition" />
             <div class="relative">
-              <input id="login-pw" type="${state.showLoginPassword ? 'text' : 'password'}" placeholder="Password (Mobile Number for Students)" required
+              <input id="login-pw" type="${state.showLoginPassword ? 'text' : 'password'}" placeholder="Password" required
                 class="w-full bg-transparent border border-plum-border focus:border-magenta rounded-xl pl-4 pr-12 py-3.5 text-white placeholder-[#B89CA6] text-[15px] outline-none transition" />
               <button type="button" onclick="toggleLoginPassword()" aria-label="Toggle password visibility"
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-[#C9B5BC] hover:text-gold p-1 transition">
@@ -645,7 +645,7 @@
             ${renderLogo(76)}
             <h1 class="text-white text-2xl font-bold mt-4">Student Registration</h1>
             <p class="text-[#C9B5BC] text-sm mt-1.5 leading-snug max-w-[300px]">
-              Your Name will be your ID &amp; Mobile Number your Password
+              Create your student account
             </p>
           </div>
 
@@ -663,8 +663,12 @@
               <input id="reg-college" type="text" placeholder="e.g. National College" required class="floating-input" />
             </div>
             <div class="floating-group">
-              <label class="floating-label">Mobile Number (becomes Password)</label>
-              <input id="reg-mobile" type="tel" placeholder="e.g. 9876543210" required class="floating-input" />
+              <label class="floating-label">Phone Number (optional)</label>
+              <input id="reg-mobile" type="tel" placeholder="e.g. 9876543210" class="floating-input" />
+            </div>
+            <div class="floating-group">
+              <label class="floating-label">Password</label>
+              <input id="reg-password" type="password" placeholder="Enter your password" required class="floating-input" />
             </div>
 
             <button type="submit"
@@ -1026,7 +1030,7 @@
             <h2 class="text-gold text-xl font-bold mt-3">${escapeHtml(user.name)}</h2>
             <p class="text-[#D6C2C9] text-sm mt-0.5">ID: ${escapeHtml(user.id)} • Roll: ${escapeHtml(user.rollNo)}</p>
             <p class="text-gold text-sm font-medium mt-0.5">${escapeHtml(user.college)}</p>
-            <p class="text-[#D6C2C9] text-sm mt-0.5">${escapeHtml(user.mobile)}</p>
+            ${user.mobile ? `<p class="text-[#D6C2C9] text-sm mt-0.5">${escapeHtml(user.mobile)}</p>` : ''}
           </div>
 
           ${renderRegBanner(user)}
@@ -1045,8 +1049,8 @@
               <input id="prof-college" type="text" value="${escapeHtml(user.college)}" required class="floating-input" />
             </div>
             <div class="floating-group">
-              <label class="floating-label">Mobile Number</label>
-              <input id="prof-mobile" type="tel" value="${escapeHtml(user.mobile)}" required class="floating-input" />
+              <label class="floating-label">Phone Number (optional)</label>
+              <input id="prof-mobile" type="tel" value="${escapeHtml(user.mobile || '')}" class="floating-input" />
             </div>
             <button type="submit" class="w-full bg-magenta hover:bg-magenta-hover text-white font-bold text-sm py-3.5 rounded-full shadow-lg transition">
               Save Profile
@@ -1062,7 +1066,7 @@
           </div>
 
           <form onsubmit="changePassword(event)" class="space-y-3 mb-4">
-            <input id="new-pw" type="password" placeholder="New Password" required minlength="4"
+            <input id="new-pw" type="password" placeholder="New Password" required
               class="w-full bg-transparent border border-plum-border focus:border-magenta rounded-xl px-4 py-3.5 text-white placeholder-[#B89CA6] text-sm outline-none transition" />
             <button type="submit" class="w-full bg-magenta hover:bg-magenta-hover text-white font-bold text-sm py-3.5 rounded-full shadow-lg transition">
               Change Password
@@ -1257,7 +1261,7 @@
       const user = foundKey ? state.users[foundKey] : null;
 
       if (!user || user.password !== pw) {
-        showToast('Invalid ID or password. Try STU1025 / password123 or ADMIN01 / admin123', 'error');
+        showToast('Invalid ID or password.', 'error');
         return;
       }
 
@@ -1275,7 +1279,11 @@
       const rollNo = document.getElementById('reg-roll').value.trim();
       const college = document.getElementById('reg-college').value.trim();
       const mobile = document.getElementById('reg-mobile').value.trim();
-      if (!name || !rollNo || !college || !mobile) return;
+      const password = document.getElementById('reg-password').value.trim();
+      if (!name || !rollNo || !college || !password) {
+        showToast('Please fill in all required fields.', 'error');
+        return;
+      }
 
       const existing = Object.keys(state.users).find(k => k.toLowerCase() === name.toLowerCase());
       if (existing) {
@@ -1289,7 +1297,7 @@
         rollNo,
         college,
         mobile,
-        password: mobile,
+        password,
         role: 'student',
         avatar: null,
         tone: 'default',
@@ -1582,8 +1590,8 @@
       const user = getUser();
       if (!user) return;
       const newPw = document.getElementById('new-pw').value.trim();
-      if (newPw.length < 4) {
-        showToast('Password must be at least 4 characters.', 'error');
+      if (!newPw) {
+        showToast('Please enter a password.', 'error');
         return;
       }
       user.password = newPw;
