@@ -2,40 +2,34 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SMART LIBRARY — Your Digital College Library</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Library</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            serif: ['Merriweather', 'Georgia', 'serif']
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Merriweather', 'Georgia', 'serif'],
           },
           colors: {
             lib: {
-              bg: '#F4F9F7',
-              card: '#FFFFFF',
-              soft: '#EEF6F3',
-              border: '#D6E6E1',
+              bg: '#F4F7F5',
+              surface: '#FFFFFF',
               ink: '#16302B',
-              muted: '#5A736E'
-            },
-            brand: {
-              teal: '#0F766E',
-              tealDark: '#115E59',
-              gold: '#B48824',
-              goldSoft: '#D9A73E',
-              rose: '#E11D48'
+              muted: '#5A6E68',
+              border: '#DCE5E1',
+              accent: '#0F766E',
+              accentDark: '#115E59',
+              gold: '#D4A843',
             },
             status: {
-              active: '#16A34A',
-              due: '#D97706',
-              overdue: '#DC2626'
+              active: '#0F766E',
+              returned: '#64748B',
             }
           }
         }
@@ -43,463 +37,81 @@
     };
   </script>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      background: linear-gradient(135deg, #0D2D27 0%, #15423A 50%, #0B2420 100%);
+      background: radial-gradient(circle at top, #EBF5F0 0%, #F4F7F5 55%, #EEF2F0 100%);
       color: #16302B;
-      font-family: 'Inter', sans-serif;
-      margin: 0;
-      padding: 0;
       min-height: 100vh;
-    }
-    .app-frame {
-      background: linear-gradient(180deg, #FBFDFC 0%, #EDF6F3 52%, #F6FAF8 100%);
-      min-height: 100vh;
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-    @media (min-width: 481px) {
-      .app-frame {
-        border-left: 1px solid rgba(255, 255, 255, 0.14);
-        border-right: 1px solid rgba(255, 255, 255, 0.14);
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
-      }
     }
     .card-shadow {
-      box-shadow: 0 8px 24px -6px rgba(15, 62, 54, 0.08), 0 2px 6px rgba(15, 62, 54, 0.04);
-    }
-    .action-shadow {
-      box-shadow: 0 10px 20px -8px rgba(15, 62, 54, 0.16);
+      box-shadow: 0 8px 24px -12px rgba(22, 48, 43, 0.14);
     }
     .logo-glow {
-      box-shadow: 0 6px 18px rgba(180, 136, 36, 0.25);
+      box-shadow: 0 10px 25px -10px rgba(16, 38, 34, 0.45);
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .floating-group { position: relative; }
-    .floating-label {
-      position: absolute;
-      top: -9px;
-      left: 12px;
-      background-color: #FFFFFF;
-      padding: 0 6px;
-      font-size: 11px;
-      font-weight: 600;
-      color: #4D6B65;
-      pointer-events: none;
-      border-radius: 4px;
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
     }
-    .floating-group:focus-within .floating-label { color: #0F766E; }
-    .floating-input {
-      width: 100%;
-      background: #FFFFFF;
-      border: 1.5px solid #CFE0DA;
-      border-radius: 12px;
-      padding: 13px 14px;
-      color: #16302B;
-      font-size: 15px;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .floating-input::placeholder { color: #8BA39E; }
-    .floating-input:focus {
-      border-color: #0F766E;
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
-    }
-    .fade-in { animation: fadeIn 0.22s ease-out; }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(5px); }
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .toast-enter { animation: toastSlide 0.25s ease-out; }
-    @keyframes toastSlide {
-      from { opacity: 0; transform: translate(-50%, 16px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
+    .toast-enter {
+      animation: toastIn 0.2s ease-out;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
-<body>
-  <div id="app" class="app-frame"></div>
-  <div id="toast-container" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[420px] pointer-events-none"></div>
-  <div id="modal-container"></div>
+<body class="antialiased selection:bg-teal-100 selection:text-teal-900">
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none"></div>
+  <div id="app" class="min-h-screen flex flex-col"></div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import {
-      getFirestore,
-      collection,
-      doc,
-      getDocs,
-      setDoc,
-      updateDoc,
-      deleteDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+      getFirestore, collection, doc, setDoc, updateDoc, onSnapshot, getDocs
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-    // =========================================================================
-    // FIREBASE CONFIGURATION
-    // =========================================================================
     const firebaseConfig = {
-      apiKey: "AIzaSyDG4ACK24jJT5RhFgfSR36-ifM0hIL0ozI",
-      authDomain: "smart-library-5809d.firebaseapp.com",
-      projectId: "smart-library-5809d",
-      storageBucket: "smart-library-5809d.firebasestorage.app",
-      messagingSenderId: "727344667916",
-      appId: "1:727344667916:web:467f99333df87bf8677d29"
+      apiKey: 'AIzaSyDummyKeyReplaceIfNeeded',
+      authDomain: 'smart-library-5809d.firebaseapp.com',
+      projectId: 'smart-library-5809d',
+      storageBucket: 'smart-library-5809d.appspot.com',
+      messagingSenderId: '000000000000',
+      appId: '1:000000000000:web:000000000000'
     };
 
-    let db = null;
-    let firebaseReady = false;
-    let syncStatus = 'connecting'; // 'connecting' | 'live' | 'offline'
+    const CACHE_KEY = 'smart_library_cache_v1';
+    const SESSION_KEY = 'smart_library_session_v1';
 
-    // =========================================================================
-    // CONSTANTS & SEED DATA
-    // =========================================================================
-    const STORAGE_KEY = 'smart_library_fb_cache_v1';
-    const SESSION_KEY = 'smart_library_session_uid';
-    const CATEGORIES = ['All', 'Programming', 'Fiction', 'Science', 'History', 'Business', 'Mathematics', 'Self-Help'];
-
-    const NOTIFICATION_TONES = [
-      { id: 'default', name: 'Default Notification Tone', desc: 'Warm two-note library chime' },
-      { id: 'soft', name: 'Soft Bell', desc: 'Gentle resonant bell ping' },
-      { id: 'digital', name: 'Digital Beep', desc: 'Crisp double electronic alert' },
-      { id: 'urgent', name: 'Urgent Alert', desc: 'Attention-grabbing triple pulse' }
+    const SEED_USERS = [
+      { id: 'ADMIN01', name: 'Library Admin', role: 'admin', password: 'admin123', phone: '' }
     ];
 
     const SEED_BOOKS = [
-      { id: 'b1', title: 'Clean Code', author: 'Robert C. Martin', category: 'Programming', rating: 4.8, totalCopies: 5, availableCopies: 4, colors: ['#0E3A4D', '#165B73'] },
-      { id: 'b2', title: 'Java Programming', author: 'Herbert Schildt', category: 'Programming', rating: 4.6, totalCopies: 4, availableCopies: 4, colors: ['#1A4ED8', '#2563EB'] },
-      { id: 'b3', title: 'The Alchemist', author: 'Paulo Coelho', category: 'Fiction', rating: 4.9, totalCopies: 6, availableCopies: 6, colors: ['#9A3412', '#C2410C'] },
-      { id: 'b4', title: "Harry Potter and the Sorcerer's Stone", author: 'J.K. Rowling', category: 'Fiction', rating: 4.9, totalCopies: 5, availableCopies: 5, colors: ['#5B21B6', '#7C3AED'] },
-      { id: 'b5', title: 'A Brief History of Time', author: 'Stephen Hawking', category: 'Science', rating: 4.7, totalCopies: 3, availableCopies: 3, colors: ['#1E1B0B', '#6B5819'] },
-      { id: 'b6', title: 'The Pragmatic Programmer', author: 'Andrew Hunt & David Thomas', category: 'Programming', rating: 4.8, totalCopies: 3, availableCopies: 3, colors: ['#1E3A5F', '#2E6299'] },
-      { id: 'b7', title: 'Introduction to Algorithms', author: 'Thomas H. Cormen', category: 'Programming', rating: 4.7, totalCopies: 4, availableCopies: 4, colors: ['#334155', '#475569'] },
-      { id: 'b8', title: "You Don't Know JS", author: 'Kyle Simpson', category: 'Programming', rating: 4.6, totalCopies: 3, availableCopies: 3, colors: ['#854D0E', '#CA8A04'] },
-      { id: 'b9', title: 'Design Patterns', author: 'Erich Gamma et al.', category: 'Programming', rating: 4.7, totalCopies: 2, availableCopies: 2, colors: ['#115E59', '#0F766E'] },
-      { id: 'b10', title: '1984', author: 'George Orwell', category: 'Fiction', rating: 4.8, totalCopies: 4, availableCopies: 4, colors: ['#7F1D1D', '#991B1B'] },
-      { id: 'b11', title: 'To Kill a Mockingbird', author: 'Harper Lee', category: 'Fiction', rating: 4.9, totalCopies: 4, availableCopies: 4, colors: ['#365314', '#4D7C0F'] },
-      { id: 'b12', title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', category: 'Fiction', rating: 4.5, totalCopies: 3, availableCopies: 3, colors: ['#1E3A8A', '#1D4ED8'] },
-      { id: 'b13', title: 'Cosmos', author: 'Carl Sagan', category: 'Science', rating: 4.9, totalCopies: 3, availableCopies: 3, colors: ['#312E81', '#4338CA'] },
-      { id: 'b14', title: 'The Selfish Gene', author: 'Richard Dawkins', category: 'Science', rating: 4.6, totalCopies: 2, availableCopies: 2, colors: ['#065F46', '#047857'] },
-      { id: 'b15', title: 'Astrophysics for People in a Hurry', author: 'Neil deGrasse Tyson', category: 'Science', rating: 4.7, totalCopies: 3, availableCopies: 3, colors: ['#172554', '#1E40AF'] },
-      { id: 'b16', title: 'Sapiens: A Brief History of Humankind', author: 'Yuval Noah Harari', category: 'History', rating: 4.8, totalCopies: 5, availableCopies: 5, colors: ['#7C2D12', '#B45309'] },
-      { id: 'b17', title: 'Guns, Germs, and Steel', author: 'Jared Diamond', category: 'History', rating: 4.5, totalCopies: 3, availableCopies: 3, colors: ['#44403C', '#57534E'] },
-      { id: 'b18', title: 'The Silk Roads', author: 'Peter Frankopan', category: 'History', rating: 4.6, totalCopies: 2, availableCopies: 2, colors: ['#831843', '#9D174D'] },
-      { id: 'b19', title: 'Zero to One', author: 'Peter Thiel', category: 'Business', rating: 4.6, totalCopies: 4, availableCopies: 4, colors: ['#0F172A', '#1E293B'] },
-      { id: 'b20', title: 'The Lean Startup', author: 'Eric Ries', category: 'Business', rating: 4.5, totalCopies: 3, availableCopies: 3, colors: ['#1D4ED8', '#3B82F6'] },
-      { id: 'b21', title: 'Rich Dad Poor Dad', author: 'Robert T. Kiyosaki', category: 'Business', rating: 4.7, totalCopies: 5, availableCopies: 5, colors: ['#581C87', '#7E22CE'] },
-      { id: 'b22', title: 'The Psychology of Money', author: 'Morgan Housel', category: 'Business', rating: 4.8, totalCopies: 4, availableCopies: 4, colors: ['#14532D', '#16A34A'] },
-      { id: 'b23', title: 'The Joy of x', author: 'Steven Strogatz', category: 'Mathematics', rating: 4.6, totalCopies: 2, availableCopies: 2, colors: ['#0C4A6E', '#0284C7'] },
-      { id: 'b24', title: 'How Not to Be Wrong', author: 'Jordan Ellenberg', category: 'Mathematics', rating: 4.5, totalCopies: 3, availableCopies: 3, colors: ['#3F3F46', '#71717A'] },
-      { id: 'b25', title: 'Atomic Habits', author: 'James Clear', category: 'Self-Help', rating: 4.9, totalCopies: 6, availableCopies: 6, colors: ['#9F1239', '#E11D48'] },
-      { id: 'b26', title: 'Deep Work', author: 'Cal Newport', category: 'Self-Help', rating: 4.7, totalCopies: 3, availableCopies: 3, colors: ['#1E293B', '#334155'] },
-      { id: 'b27', title: 'Thinking, Fast and Slow', author: 'Daniel Kahneman', category: 'Self-Help', rating: 4.6, totalCopies: 3, availableCopies: 3, colors: ['#4C1D95', '#6D28D9'] },
-      { id: 'b28', title: 'The 7 Habits of Highly Effective People', author: 'Stephen R. Covey', category: 'Self-Help', rating: 4.7, totalCopies: 4, availableCopies: 4, colors: ['#064E3B', '#059669'] }
+      { id: 'B101', title: 'Introduction to Algorithms', author: 'Cormen et al.', category: 'Computer Science', total: 4, available: 4 },
+      { id: 'B102', title: 'Clean Code', author: 'Robert C. Martin', category: 'Software Engineering', total: 3, available: 3 },
+      { id: 'B103', title: 'Database System Concepts', author: 'Silberschatz', category: 'Databases', total: 5, available: 5 },
+      { id: 'B104', title: 'Operating System Concepts', author: 'Abraham Silberschatz', category: 'Systems', total: 3, available: 3 }
     ];
 
-    const SEED_USERS = {
-      'STU1025': {
-        id: 'STU1025',
-        name: 'Aarav Sharma',
-        rollNo: '1025',
-        college: "St. Xavier's College",
-        mobile: '9876543210',
-        password: 'password123',
-        role: 'student',
-        avatar: null,
-        tone: 'default',
-        showRegBanner: false,
-        favorites: ['b1', 'b3'],
-        notifications: [
-          { id: 'n1', text: '"Clean Code" is due on 02 Jan 2027 (7 days remaining).', time: 'Today, 09:00 AM' },
-          { id: 'n2', text: 'Welcome to Smart Library! Explore 28+ curated college titles.', time: '26 Dec 2026' }
-        ]
-      },
-      'ADMIN01': {
-        id: 'ADMIN01',
-        name: 'Library Admin',
-        rollNo: 'ADMIN',
-        college: 'Smart Library Central',
-        mobile: '9000000001',
-        password: 'admin123',
-        role: 'admin',
-        avatar: null,
-        tone: 'default',
-        showRegBanner: false,
-        favorites: [],
-        notifications: [
-          { id: 'an1', text: 'Admin Mode active. Live Firestore sync tracks all student loans.', time: 'Just now' }
-        ]
-      }
-    };
+    let db = null;
+    let syncStatus = 'connecting';
 
-    const SEED_LOANS = [
-      {
-        id: 'loan_seed_1',
-        bookId: 'b1',
-        bookTitle: 'Clean Code',
-        userId: 'STU1025',
-        userName: 'Aarav Sharma',
-        issuedOn: '26 Dec 2026 (10:30 AM)',
-        dueOn: '02 Jan 2027',
-        returnedOn: null,
-        status: 'issued',
-        createdAt: Date.now() - 86400000 * 2
-      },
-      {
-        id: 'loan_seed_2',
-        bookId: 'b3',
-        bookTitle: 'The Alchemist',
-        userId: 'STU1025',
-        userName: 'Aarav Sharma',
-        issuedOn: '10 Dec 2026 (02:15 PM)',
-        dueOn: '17 Dec 2026',
-        returnedOn: '18 Dec 2026 (04:40 PM)',
-        status: 'returned',
-        createdAt: Date.now() - 86400000 * 10
-      }
-    ];
-
-    // =========================================================================
-    // SAFE LOCAL STORAGE (with in-memory fallback)
-    // =========================================================================
-    let memFallback = {};
-
-    function safeGet(key) {
-      try {
-        return localStorage.getItem(key);
-      } catch (e) {
-        return memFallback[key] || null;
-      }
-    }
-
-    function safeSet(key, val) {
-      memFallback[key] = val;
-      try {
-        localStorage.setItem(key, val);
-      } catch (e) {}
-    }
-
-    function safeRemove(key) {
-      delete memFallback[key];
-      try {
-        localStorage.removeItem(key);
-      } catch (e) {}
-    }
-
-    // =========================================================================
-    // APPLICATION STATE
-    // =========================================================================
-    let state = {
-      currentUser: null,
-      currentTab: 'home',
-      authScreen: 'login',
-      myBooksTab: 'issued',
-      selectedCategory: 'All',
+    const state = {
+      users: [...SEED_USERS],
+      books: [...SEED_BOOKS],
+      loans: [],
+      sessionUserId: null,
+      authMode: 'login', // 'login' | 'register'
+      activeTab: 'catalog', // 'catalog' | 'mybooks' | 'profile'
       searchQuery: '',
-      favoritesOnly: false,
-      showLoginPassword: false,
-      books: SEED_BOOKS.map(b => ({ ...b })),
-      users: JSON.parse(JSON.stringify(SEED_USERS)),
-      loans: SEED_LOANS.map(l => ({ ...l }))
+      myBooksSubTab: 'active', // 'active' | 'history'
+      showAddBookModal: false,
+      showPasswordModal: false
     };
-
-    function loadCache() {
-      try {
-        const raw = safeGet(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.books) && parsed.books.length > 0) {
-            state.books = parsed.books.map(b => ({
-              ...b,
-              totalCopies: typeof b.totalCopies === 'number' ? b.totalCopies : 3,
-              availableCopies: typeof b.availableCopies === 'number' ? b.availableCopies : (typeof b.totalCopies === 'number' ? b.totalCopies : 3)
-            }));
-          }
-          if (parsed && parsed.users && typeof parsed.users === 'object') {
-            state.users = { ...JSON.parse(JSON.stringify(SEED_USERS)), ...parsed.users };
-          }
-          if (parsed && Array.isArray(parsed.loans)) {
-            state.loans = parsed.loans;
-          }
-        }
-        const savedUid = safeGet(SESSION_KEY);
-        if (savedUid && state.users[savedUid]) {
-          state.currentUser = savedUid;
-        }
-      } catch (e) {
-        console.warn('Cache repair fallback:', e);
-      }
-    }
-
-    function saveCache() {
-      try {
-        safeSet(STORAGE_KEY, JSON.stringify({
-          books: state.books,
-          users: state.users,
-          loans: state.loans
-        }));
-      } catch (e) {}
-    }
-
-    function getUser() {
-      return state.currentUser ? state.users[state.currentUser] || null : null;
-    }
-
-    loadCache();
-
-    // =========================================================================
-    // FIREBASE INIT & REAL-TIME LISTENERS
-    // =========================================================================
-    async function initFirebase() {
-      try {
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        firebaseReady = true;
-
-        await seedIfEmpty();
-
-        onSnapshot(collection(db, 'books'), (snapshot) => {
-          const list = [];
-          snapshot.forEach(d => {
-            const data = d.data();
-            const total = typeof data.totalCopies === 'number' ? data.totalCopies : 3;
-            const avail = typeof data.availableCopies === 'number' ? data.availableCopies : total;
-            list.push({ ...data, id: d.id, totalCopies: total, availableCopies: avail });
-          });
-          list.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
-          if (list.length > 0) {
-            state.books = list;
-          }
-          syncStatus = 'live';
-          saveCache();
-          render();
-        }, (err) => {
-          console.warn('Books snapshot error:', err);
-          syncStatus = 'offline';
-          render();
-        });
-
-        onSnapshot(collection(db, 'users'), (snapshot) => {
-          const map = {};
-          snapshot.forEach(d => {
-            const data = d.data();
-            map[d.id] = {
-              favorites: [],
-              notifications: [],
-              tone: 'default',
-              role: 'student',
-              ...data,
-              id: d.id
-            };
-          });
-          if (Object.keys(map).length > 0) {
-            state.users = map;
-            const savedUid = safeGet(SESSION_KEY);
-            if (!state.currentUser && savedUid && state.users[savedUid]) {
-              state.currentUser = savedUid;
-            }
-          }
-          syncStatus = 'live';
-          saveCache();
-          render();
-        }, (err) => {
-          console.warn('Users snapshot error:', err);
-          syncStatus = 'offline';
-          render();
-        });
-
-        onSnapshot(collection(db, 'loans'), (snapshot) => {
-          const list = [];
-          snapshot.forEach(d => list.push({ ...d.data(), id: d.id }));
-          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          state.loans = list;
-          syncStatus = 'live';
-          saveCache();
-          render();
-        }, (err) => {
-          console.warn('Loans snapshot error:', err);
-          syncStatus = 'offline';
-          render();
-        });
-      } catch (err) {
-        console.warn('Firebase init failed, using local fallback:', err);
-        firebaseReady = false;
-        syncStatus = 'offline';
-        render();
-      }
-    }
-
-    async function seedIfEmpty() {
-      if (!db) return;
-      try {
-        const booksSnap = await getDocs(collection(db, 'books'));
-        if (booksSnap.empty) {
-          for (const b of SEED_BOOKS) {
-            await setDoc(doc(db, 'books', b.id), b);
-          }
-        }
-        const usersSnap = await getDocs(collection(db, 'users'));
-        if (usersSnap.empty) {
-          for (const u of Object.values(SEED_USERS)) {
-            await setDoc(doc(db, 'users', u.id), u);
-          }
-        }
-        const loansSnap = await getDocs(collection(db, 'loans'));
-        if (loansSnap.empty) {
-          for (const l of SEED_LOANS) {
-            await setDoc(doc(db, 'loans', l.id), l);
-          }
-        }
-      } catch (e) {
-        console.warn('Auto-seed skipped/failed:', e);
-        syncStatus = 'offline';
-      }
-    }
-
-    // =========================================================================
-    // AUDIO SYNTHESIS (WEB AUDIO API)
-    // =========================================================================
-    function playTone(toneId) {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-        const playNote = (freq, start, dur, type = 'sine', gainVal = 0.14) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, start);
-          gain.gain.setValueAtTime(0.001, start);
-          gain.gain.exponentialRampToValueAtTime(gainVal, start + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(start);
-          osc.stop(start + dur + 0.05);
-        };
-        if (toneId === 'soft') {
-          playNote(523.25, now, 0.7, 'sine', 0.12);
-          playNote(1046.5, now, 0.45, 'sine', 0.04);
-        } else if (toneId === 'digital') {
-          playNote(880, now, 0.1, 'square', 0.06);
-          playNote(880, now + 0.15, 0.1, 'square', 0.06);
-        } else if (toneId === 'urgent') {
-          playNote(740, now, 0.12, 'sawtooth', 0.06);
-          playNote(932, now + 0.16, 0.12, 'sawtooth', 0.06);
-          playNote(740, now + 0.32, 0.18, 'sawtooth', 0.06);
-        } else {
-          playNote(587.33, now, 0.35, 'triangle', 0.14);
-          playNote(880, now + 0.18, 0.5, 'triangle', 0.12);
-        }
-      } catch (e) {}
-    }
 
     // =========================================================================
     // HELPERS
@@ -511,7 +123,7 @@
     }
 
     function getInitials(name) {
-      const cleaned = (name || 'U').trim();
+      const cleaned = String(name || 'U').trim();
       if (!cleaned) return 'U';
       const parts = cleaned.split(/\s+/);
       if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
@@ -521,14 +133,6 @@
     function formatDate(d) {
       const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
-    }
-
-    function formatDateTime(d) {
-      let h = d.getHours();
-      const m = String(d.getMinutes()).padStart(2, '0');
-      const ampm = h >= 12 ? 'PM' : 'AM';
-      h = h % 12 || 12;
-      return `${formatDate(d)} (${String(h).padStart(2, '0')}:${m} ${ampm})`;
     }
 
     function showToast(message, type = 'info') {
@@ -542,7 +146,32 @@
       toast.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${dotCol}"></span><span>${escapeHtml(message)}</span>`;
       container.innerHTML = '';
       container.appendChild(toast);
-      setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 3200);
+      setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 3000);
+    }
+
+    function getUser() {
+      return state.users.find(u => u.id === state.sessionUserId) || null;
+    }
+
+    function saveCache() {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          users: state.users,
+          books: state.books,
+          loans: state.loans
+        }));
+      } catch (_) {}
+    }
+
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.users) && parsed.users.length) state.users = parsed.users;
+        if (Array.isArray(parsed.books) && parsed.books.length) state.books = parsed.books;
+        if (Array.isArray(parsed.loans)) state.loans = parsed.loans;
+      } catch (_) {}
     }
 
     function renderSyncBadge() {
@@ -556,37 +185,24 @@
       `;
     }
 
-    function renderLogo(size = 76) {
+    function renderLogo(size = 72) {
       return `
         <div class="rounded-full bg-[#102622] border-2 border-[#D4A843] logo-glow flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;">
           <svg viewBox="0 0 64 64" fill="none" style="width:${Math.round(size * 0.62)}px;height:${Math.round(size * 0.62)}px;">
             <circle cx="32" cy="32" r="26" stroke="#E5C068" stroke-width="1.5" stroke-opacity="0.7"/>
             <path d="M32 21C27.5 17.5 21 17 16 19.5V43.5C21 41 27.5 41.5 32 45C36.5 41.5 43 41 48 43.5V19.5C43 17 36.5 17.5 32 21Z" stroke="#E5C068" stroke-width="2.2" stroke-linejoin="round"/>
             <path d="M32 21V45" stroke="#E5C068" stroke-width="2.2"/>
-            <path d="M20 25.5C23 24.5 26 24.8 28.5 26" stroke="#E5C068" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M20 31.5C23 30.5 26 30.8 28.5 32" stroke="#E5C068" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M44 25.5C41 24.5 38 24.8 35.5 26" stroke="#E5C068" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M44 31.5C41 30.5 38 30.8 35.5 32" stroke="#E5C068" stroke-width="1.6" stroke-linecap="round"/>
           </svg>
         </div>
       `;
     }
+
     function renderAvatar(user, size = 84) {
-      const inner = user.avatar
-        ? `<img src="${user.avatar}" alt="${escapeHtml(user.name)}" class="w-full h-full object-cover rounded-full" />`
-        : `<span class="font-bold text-white" style="font-size:${Math.round(size * 0.34)}px;">${escapeHtml(getInitials(user.name))}</span>`;
       return `
         <div class="relative inline-block">
           <div class="rounded-full bg-gradient-to-br from-[#0F766E] to-[#14B8A6] border-2 border-[#E5C068] flex items-center justify-center overflow-hidden shadow-md" style="width:${size}px;height:${size}px;">
-            ${inner}
+            <span class="font-bold text-white" style="font-size:${Math.round(size * 0.34)}px;">${escapeHtml(getInitials(user.name))}</span>
           </div>
-          <button type="button" onclick="showToast('Profile photo upload feature is yet to come.', 'info')"
-            class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#EAB308] text-[#16302B] flex items-center justify-center cursor-pointer shadow-md border-2 border-white hover:bg-[#FACC15] transition"
-            title="Profile photo upload (coming soon)">
-            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor">
-              <path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>
-            </svg>
-          </button>
         </div>
       `;
     }
@@ -597,7 +213,7 @@
         <div class="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl px-4 py-3 mb-4 flex items-center gap-3 fade-in card-shadow">
           <div class="w-6 h-6 rounded-full bg-[#D97706] text-white flex items-center justify-center text-xs font-extrabold shrink-0">i</div>
           <div class="text-xs sm:text-[13px] text-[#78350F] leading-snug flex-1">
-            Registered! Login ID: '<span class="font-semibold text-[#451A03]">${escapeHtml(user.id)}</span>' | Password: '<span class="font-semibold text-[#451A03]">${escapeHtml(user.password)}</span>'
+            Registered! ID: <span class="font-semibold text-[#451A03]">${escapeHtml(user.id)}</span> | Password: <span class="font-semibold text-[#451A03]">${escapeHtml(user.password)}</span>
           </div>
           <button onclick="dismissRegBanner()" class="text-[#92400E] hover:text-[#451A03] p-1 shrink-0" aria-label="Dismiss">✕</button>
         </div>
@@ -607,341 +223,108 @@
     // =========================================================================
     // AUTH SCREENS
     // =========================================================================
-    function renderLoginScreen() {
-      const eyeIcon = state.showLoginPassword
-        ? `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
-        : `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
-
+    function renderAuth() {
+      const isLogin = state.authMode === 'login';
       return `
-        <div class="flex-1 flex flex-col justify-center px-6 py-10 fade-in">
-          <div class="flex justify-center mb-5">${renderSyncBadge()}</div>
-          <div class="bg-white border border-lib-border/80 rounded-3xl p-7 card-shadow">
-            <div class="flex flex-col items-center text-center mb-7">
-              ${renderLogo(82)}
-              <h1 class="font-serif text-brand-gold text-xl font-bold tracking-wide mt-4">SMART LIBRARY</h1>
-              <p class="text-lib-muted text-sm mt-1">Your Digital College Library</p>
-              <h2 class="font-serif text-lib-ink text-xl font-bold mt-6">Welcome Back!</h2>
-            </div>
-
-            <form onsubmit="handleLogin(event)" class="space-y-4">
-              <input id="login-id" type="text" placeholder="Student Name / ID / Admin ID" required
-                class="floating-input" />
-              <div class="relative">
-                <input id="login-pw" type="${state.showLoginPassword ? 'text' : 'password'}" placeholder="Password" required
-                  class="floating-input pr-12" />
-                <button type="button" onclick="toggleLoginPassword()" aria-label="Toggle password visibility"
-                  class="absolute right-3 top-1/2 -translate-y-1/2 text-lib-muted hover:text-brand-teal p-1 transition">
-                  ${eyeIcon}
-                </button>
-              </div>
-              <button type="submit"
-                class="w-full bg-gradient-to-r from-[#0F766E] to-[#14B8A6] hover:from-[#115E59] hover:to-[#0D9488] text-white font-bold text-[15px] py-3.5 rounded-full action-shadow transition flex items-center justify-center gap-2 mt-2">
-                LOGIN <span>→</span>
-              </button>
-            </form>
-
-            <div class="text-center mt-6">
-              <button onclick="switchAuth('register')" class="text-brand-teal hover:text-brand-tealDark text-sm font-semibold transition">
-                New Student? Register Here
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderRegisterScreen() {
-      return `
-        <div class="flex-1 flex flex-col justify-center px-6 py-8 fade-in">
-          <div class="bg-white border border-lib-border/80 rounded-3xl p-6 card-shadow">
+        <div class="flex-1 flex items-center justify-center px-4 py-10">
+          <div class="w-full max-w-md bg-white border border-lib-border rounded-3xl p-6 sm:p-8 card-shadow fade-in">
             <div class="flex flex-col items-center text-center mb-6">
-              ${renderLogo(70)}
-              <h1 class="font-serif text-lib-ink text-xl font-bold mt-3.5">Student Registration</h1>
-              <p class="text-lib-muted text-sm mt-1 leading-snug max-w-[300px]">
-                Create your student account
-              </p>
+              ${renderLogo(74)}
+              <h1 class="font-serif text-2xl font-black text-lib-ink mt-4">Smart Library</h1>
+              <p class="text-xs text-lib-muted mt-1">Campus Book Catalog & Borrowing</p>
+              <div class="mt-2">${renderSyncBadge()}</div>
             </div>
 
-            <form onsubmit="handleRegister(event)" class="space-y-4">
-              <div class="floating-group">
-                <label class="floating-label">Full Name (becomes Student ID)</label>
-                <input id="reg-name" type="text" placeholder="e.g. Rohan Verma" required class="floating-input" />
-              </div>
-              <div class="floating-group">
-                <label class="floating-label">Roll Number</label>
-                <input id="reg-roll" type="text" placeholder="e.g. 999" required class="floating-input" />
-              </div>
-              <div class="floating-group">
-                <label class="floating-label">College Name</label>
-                <input id="reg-college" type="text" placeholder="e.g. National College" required class="floating-input" />
-              </div>
-              <div class="floating-group">
-                <label class="floating-label">Phone Number (optional)</label>
-                <input id="reg-mobile" type="tel" placeholder="e.g. 9876543210" class="floating-input" />
-              </div>
-              <div class="floating-group">
-                <label class="floating-label">Password</label>
-                <input id="reg-password" type="password" placeholder="Enter your password" required class="floating-input" />
-              </div>
-
-              <button type="submit"
-                class="w-full bg-gradient-to-r from-[#0F766E] to-[#14B8A6] hover:from-[#115E59] hover:to-[#0D9488] text-white font-bold text-[15px] py-3.5 rounded-full action-shadow transition mt-2">
-                REGISTER
-              </button>
-            </form>
-
-            <div class="text-center mt-5">
-              <button onclick="switchAuth('login')" class="text-brand-teal hover:text-brand-tealDark text-sm font-semibold transition">
-                Already have an account? Login
-              </button>
+            <div class="grid grid-cols-2 bg-[#F4F7F5] p-1 rounded-xl border border-lib-border mb-5">
+              <button onclick="setAuthMode('login')" class="py-2 rounded-lg text-xs font-bold transition ${isLogin ? 'bg-white text-lib-ink shadow-sm' : 'text-lib-muted'}">Login</button>
+              <button onclick="setAuthMode('register')" class="py-2 rounded-lg text-xs font-bold transition ${!isLogin ? 'bg-white text-lib-ink shadow-sm' : 'text-lib-muted'}">Register</button>
             </div>
+
+            ${isLogin ? `
+              <form onsubmit="handleLogin(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-lib-muted mb-1">Student / Admin ID</label>
+                  <input id="login-id" type="text" required placeholder="e.g. STU01 or ADMIN01" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm focus:outline-none focus:border-lib-accent" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-lib-muted mb-1">Password</label>
+                  <input id="login-pass" type="password" required placeholder="Enter password" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm focus:outline-none focus:border-lib-accent" />
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-lib-accent hover:bg-lib-accentDark text-white font-bold text-sm transition">Sign In</button>
+              </form>
+            ` : `
+              <form onsubmit="handleRegister(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-lib-muted mb-1">Full Name</label>
+                  <input id="reg-name" type="text" required placeholder="Your name" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm focus:outline-none focus:border-lib-accent" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-lib-muted mb-1">Student ID</label>
+                  <input id="reg-id" type="text" required placeholder="e.g. STU102" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm focus:outline-none focus:border-lib-accent" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-lib-muted mb-1">Mobile Number (Optional)</label>
+                  <input id="reg-phone" type="tel" placeholder="Optional" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm focus:outline-none focus:border-lib-accent" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-lib-muted mb-1">Password</label>
+                  <input id="reg-pass" type="password" required placeholder="Any password" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm focus:outline-none focus:border-lib-accent" />
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-lib-accent hover:bg-lib-accentDark text-white font-bold text-sm transition">Create Account</button>
+              </form>
+            `}
           </div>
         </div>
       `;
     }
 
     // =========================================================================
-    // LOGGED-IN TABS
+    // TABS
     // =========================================================================
-    function renderHomeTab(user) {
-      const isAdmin = user.role === 'admin';
-      const relevantLoans = isAdmin ? state.loans : state.loans.filter(l => l.userId === user.id);
-      const issuedCount = relevantLoans.filter(l => l.status === 'issued' || l.status === 'overdue').length;
-      const returnedCount = relevantLoans.filter(l => l.status === 'returned').length;
-      const overdueCount = relevantLoans.filter(l => l.status === 'overdue').length;
-
-      return `
-        <div class="px-4 pt-4 pb-24 fade-in">
-          <!-- Top Bar -->
-          <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center gap-2.5 min-w-0">
-              ${renderLogo(38)}
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="font-serif text-brand-gold font-bold text-[15px] tracking-wide truncate">SMART LIBRARY</span>
-                  ${isAdmin ? '<span class="bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">Admin</span>' : ''}
-                </div>
-                <div class="mt-0.5">${renderSyncBadge()}</div>
-              </div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button onclick="openFavorites()" class="p-2 rounded-full hover:bg-white/80 transition text-[#E11D48]" title="Favorites">
-                <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor">
-                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                </svg>
-              </button>
-              <button onclick="openNotificationsModal()" class="p-2 rounded-full hover:bg-white/80 transition text-[#D9A73E] relative" title="Notifications">
-                <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor">
-                  <path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
-                </svg>
-                ${(user.notifications || []).length > 0 ? '<span class="w-2 h-2 rounded-full bg-[#E11D48] absolute top-2 right-2"></span>' : ''}
-              </button>
-            </div>
-          </div>
-
-          ${renderRegBanner(user)}
-
-          <!-- Profile Summary Card -->
-          <div class="bg-white border border-lib-border/60 rounded-2xl p-6 text-center mb-6 card-shadow">
-            ${renderAvatar(user, 82)}
-            <h2 class="font-serif text-lib-ink text-xl font-bold mt-3">${escapeHtml(user.name)}</h2>
-            <p class="text-lib-muted text-sm mt-0.5">${escapeHtml(user.id)} • Roll: ${escapeHtml(user.rollNo)}</p>
-            <p class="text-brand-gold text-sm font-semibold mt-1">${escapeHtml(user.college)}</p>
-            <div class="mt-3">
-              <span class="inline-block bg-status-active text-white text-xs font-semibold px-4 py-1 rounded-full shadow-sm">Active</span>
-            </div>
-          </div>
-
-          <!-- Library Activity -->
-          <h3 class="font-serif text-lib-ink text-base font-bold mb-3">${isAdmin ? 'Library Overview (All Loans)' : 'My Library Activity'}</h3>
-          <div class="grid grid-cols-3 gap-3 mb-6">
-            <div class="bg-[#FFFBEB] border border-[#F59E0B]/40 rounded-2xl p-4 text-center card-shadow">
-              <div class="text-[#D97706] text-2xl font-extrabold">${issuedCount}</div>
-              <div class="text-[#92400E] text-xs font-medium mt-1">Issued</div>
-            </div>
-            <div class="bg-[#F0FDFA] border border-[#14B8A6]/40 rounded-2xl p-4 text-center card-shadow">
-              <div class="text-[#0F766E] text-2xl font-extrabold">${returnedCount}</div>
-              <div class="text-[#115E59] text-xs font-medium mt-1">Returned</div>
-            </div>
-            <div class="bg-[#FEF2F2] border border-[#F87171]/45 rounded-2xl p-4 text-center card-shadow">
-              <div class="text-[#DC2626] text-2xl font-extrabold">${overdueCount}</div>
-              <div class="text-[#991B1B] text-xs font-medium mt-1">Overdue</div>
-            </div>
-          </div>
-
-          <!-- Quick Actions -->
-          <h3 class="font-serif text-lib-ink text-base font-bold mb-3">Quick Actions</h3>
-          <div class="grid grid-cols-2 gap-3 mb-6">
-            <button onclick="switchTab('catalog')" class="bg-gradient-to-br from-[#CCFBF1] via-[#99F6E4] to-[#5EEAD4] hover:opacity-95 border border-white/60 rounded-2xl p-4 text-left action-shadow transition">
-              <div class="text-[#0F766E] mb-2">
-                <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor"><path d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
-              </div>
-              <div class="text-[#134E4A] font-bold text-sm">Browse Books</div>
-            </button>
-            <button onclick="switchTab('mybooks')" class="bg-gradient-to-br from-[#0F766E] to-[#0E7490] hover:opacity-95 border border-white/20 rounded-2xl p-4 text-left action-shadow transition">
-              <div class="text-white/95 mb-2">
-                <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor"><path d="M4 6H2v14a2 2 0 0 0 2 2h14v-2H4V6zm16-4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
-              </div>
-              <div class="text-white font-bold text-sm">${isAdmin ? 'All Loans' : 'My Books'}</div>
-            </button>
-            <button onclick="switchTab('profile')" class="bg-gradient-to-br from-[#FFEDD5] via-[#FDBA74] to-[#FB7185] hover:opacity-95 border border-white/60 rounded-2xl p-4 text-left action-shadow transition">
-              <div class="text-[#9A3412] mb-2">
-                <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5.33 0-8 2.67-8 4v2h16v-2c0-1.33-2.67-4-8-4z"/></svg>
-              </div>
-              <div class="text-[#7C2D12] font-bold text-sm">My Profile</div>
-            </button>
-            <button onclick="openNotificationsModal()" class="bg-gradient-to-br from-[#DCFCE7] via-[#86EFAC] to-[#4ADE80] hover:opacity-95 border border-white/60 rounded-2xl p-4 text-left action-shadow transition">
-              <div class="text-[#166534] mb-2">
-                <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
-              </div>
-              <div class="text-[#14532D] font-bold text-sm">Notifications</div>
-            </button>
-          </div>
-
-          ${isAdmin ? `
-            <h3 class="font-serif text-lib-ink text-base font-bold mb-3">Live Issued Logs</h3>
-            <div class="space-y-2.5">
-              ${state.loans.slice(0, 6).length === 0 ? `
-                <div class="bg-white border border-lib-border/60 rounded-2xl p-4 text-center text-lib-muted text-xs card-shadow">
-                  No loan activity recorded yet.
-                </div>
-              ` : state.loans.slice(0, 6).map(l => `
-                <div class="bg-white border border-lib-border/60 rounded-2xl p-3.5 flex items-center justify-between gap-2 card-shadow">
-                  <div class="min-w-0">
-                    <div class="text-lib-ink font-semibold text-sm truncate">${escapeHtml(l.bookTitle)}</div>
-                    <div class="text-lib-muted text-xs mt-0.5">${escapeHtml(l.userName)} (${escapeHtml(l.userId)})</div>
-                    <div class="text-[#78918C] text-[11px] mt-0.5">${l.status === 'returned' ? 'Returned: ' + escapeHtml(l.returnedOn) : 'Issued: ' + escapeHtml(l.issuedOn)}</div>
-                  </div>
-                  <span class="shrink-0 text-[10px] font-bold text-white px-2.5 py-1 rounded-full ${l.status === 'returned' ? 'bg-status-active' : l.status === 'overdue' ? 'bg-status-overdue' : 'bg-status-due'}">
-                    ${l.status === 'returned' ? 'Returned' : l.status === 'overdue' ? 'Overdue' : 'Issued'}
-                  </span>
-                </div>
-              `).join('')}
-            </div>
-          ` : ''}
-        </div>
-      `;
-    }
-
     function renderCatalogTab(user) {
       const isAdmin = user.role === 'admin';
       const q = state.searchQuery.trim().toLowerCase();
-      const filtered = state.books.filter(book => {
-        const matchCat = state.selectedCategory === 'All' || book.category === state.selectedCategory;
-        const matchFav = !state.favoritesOnly || (user.favorites || []).includes(book.id);
-        const matchQ = !q || book.title.toLowerCase().includes(q) || book.author.toLowerCase().includes(q) || book.category.toLowerCase().includes(q);
-        return matchCat && matchFav && matchQ;
-      });
-
-      const userActiveBookIds = new Set(
-        state.loans.filter(l => l.userId === user.id && l.status !== 'returned').map(l => l.bookId)
+      const filtered = state.books.filter(b =>
+        !q ||
+        b.title.toLowerCase().includes(q) ||
+        b.author.toLowerCase().includes(q) ||
+        (b.category || '').toLowerCase().includes(q)
       );
 
       return `
-        <div class="px-4 pt-4 pb-24 fade-in">
-          <div class="flex items-center justify-between mb-3">
-            <h1 class="font-serif text-lib-ink text-lg font-bold">
-              Book Catalogue <span class="font-sans text-lib-muted font-medium text-sm">(${state.books.length})</span>
-            </h1>
-            ${isAdmin ? `
-              <button onclick="openAddBookModal()" class="bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-sm transition">
-                + Add Book
-              </button>
-            ` : ''}
-          </div>
-
-          <div class="relative mb-3">
-            <svg viewBox="0 0 24 24" class="w-5 h-5 text-lib-muted absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
-            </svg>
-            <input type="text" value="${escapeHtml(state.searchQuery)}" oninput="handleSearch(this.value)"
-              placeholder="Search books..."
-              class="w-full bg-white border border-lib-border focus:border-brand-teal rounded-xl pl-11 pr-4 py-3 text-lib-ink placeholder-[#8BA39E] text-sm outline-none transition shadow-sm" />
-          </div>
-
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
-            ${CATEGORIES.map(cat => {
-              const active = state.selectedCategory === cat && !state.favoritesOnly;
-              return `
-                <button onclick="selectCategory('${cat}')"
-                  class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
-                    active ? 'bg-[#0F766E] border-[#0F766E] text-white shadow-sm' : 'bg-white border-lib-border text-lib-muted hover:border-brand-teal/60'
-                  }">${cat}</button>
-              `;
-            }).join('')}
-            ${state.favoritesOnly ? `
-              <button onclick="toggleFavoritesFilter()" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#E11D48] text-white border border-[#E11D48]">
-                ♥ Favorites ×
-              </button>
-            ` : ''}
+        <div class="space-y-4 fade-in">
+          <div class="flex items-center gap-2.5">
+            <input type="text" value="${escapeHtml(state.searchQuery)}" oninput="setSearchQuery(this.value)" placeholder="Search title, author, or subject..." class="flex-1 bg-white border border-lib-border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:border-lib-accent card-shadow" />
+            ${isAdmin ? `<button onclick="toggleAddBookModal(true)" class="px-4 py-2.5 rounded-2xl bg-lib-accent hover:bg-lib-accentDark text-white text-xs font-bold shrink-0 card-shadow">+ Add Book</button>` : ''}
           </div>
 
           <div class="space-y-3">
             ${filtered.length === 0 ? `
-              <div class="bg-white border border-lib-border/60 rounded-2xl p-8 text-center text-lib-muted text-sm card-shadow">
-                No books match your search.
-              </div>
+              <div class="bg-white border border-lib-border rounded-2xl p-8 text-center text-sm text-lib-muted card-shadow">No matching books found.</div>
             ` : filtered.map(book => {
-              const isFav = (user.favorites || []).includes(book.id);
-              const isIssuedByMe = userActiveBookIds.has(book.id);
-              const avail = typeof book.availableCopies === 'number' ? book.availableCopies : 0;
-              const total = typeof book.totalCopies === 'number' ? book.totalCopies : 0;
-              const outOfStock = avail <= 0;
-              const c1 = book.colors?.[0] || '#0F766E';
-              const c2 = book.colors?.[1] || '#14B8A6';
-              const initials = book.title.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-
+              const avail = Number(book.available ?? 0);
+              const total = Number(book.total ?? avail);
+              const hasActiveLoan = state.loans.some(l => l.userId === user.id && l.bookId === book.id && l.status === 'Issued');
               return `
-                <div class="bg-white border border-lib-border/60 rounded-2xl p-3.5 card-shadow">
-                  <div class="flex items-start gap-3.5">
-                    <div class="w-14 h-20 rounded-xl shrink-0 flex flex-col items-center justify-center p-1 text-center shadow-sm"
-                         style="background: linear-gradient(145deg, ${c1}, ${c2});">
-                      <span class="text-white/95 font-extrabold text-sm tracking-wide">${escapeHtml(initials)}</span>
-                      <span class="text-[8px] text-white/80 leading-tight mt-1 line-clamp-2">${escapeHtml(book.category)}</span>
-                    </div>
-
-                    <div class="flex-1 min-w-0">
-                      <h3 class="text-lib-ink font-bold text-[15px] leading-snug">${escapeHtml(book.title)}</h3>
-                      <p class="text-lib-muted text-xs mt-0.5 truncate">${escapeHtml(book.author)}</p>
-                      <p class="text-brand-gold text-xs font-semibold mt-1">${escapeHtml(book.category)} • ★ ${book.rating}</p>
-                      <span class="inline-block mt-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
-                        outOfStock
-                          ? 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]'
-                          : 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]'
-                      }">
-                        ${avail} / ${total} available
-                      </span>
-                    </div>
-
-                    <div class="flex flex-col items-end gap-2 shrink-0">
-                      <button onclick="toggleFavorite('${book.id}')" class="p-1 text-lg leading-none ${isFav ? 'text-[#E11D48]' : 'text-[#A3B8B3] hover:text-[#E11D48]'}" title="Toggle favorite">
-                        ${isFav ? '♥' : '♡'}
-                      </button>
-                      <button onclick="issueBook('${book.id}')" ${(isIssuedByMe || outOfStock) ? 'disabled' : ''}
-                        class="text-xs font-bold px-3 py-1.5 rounded-full transition ${
-                          isIssuedByMe
-                            ? 'bg-[#DCFCE7] text-[#15803D] border border-[#86EFAC] cursor-default'
-                            : outOfStock
-                              ? 'bg-[#F1F5F4] text-[#78918C] border border-lib-border cursor-not-allowed'
-                              : 'bg-[#0F766E] hover:bg-[#115E59] text-white shadow-sm'
-                        }">
-                        ${isIssuedByMe ? 'Issued' : outOfStock ? 'Out of Stock' : 'Issue'}
-                      </button>
-                    </div>
+                <div class="bg-white border border-lib-border/70 rounded-2xl p-4 card-shadow flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-lib-accent bg-teal-50 px-2 py-0.5 rounded-full">${escapeHtml(book.category || 'General')}</span>
+                    <h3 class="font-serif font-bold text-base text-lib-ink mt-1 truncate">${escapeHtml(book.title)}</h3>
+                    <p class="text-xs text-lib-muted">${escapeHtml(book.author)} • ${avail}/${total} available</p>
                   </div>
-
-                  ${isAdmin ? `
-                    <div class="mt-3 pt-2.5 border-t border-lib-border/60 flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-2">
-                        <span class="text-[11px] text-lib-muted font-medium">Stock:</span>
-                        <button onclick="adjustStock('${book.id}', -1)" class="w-7 h-7 rounded-lg bg-lib-soft border border-lib-border text-lib-ink font-bold text-sm hover:border-[#0F766E] transition">−</button>
-                        <span class="text-xs font-bold text-[#0F766E] min-w-[32px] text-center">${avail}/${total}</span>
-                        <button onclick="adjustStock('${book.id}', 1)" class="w-7 h-7 rounded-lg bg-lib-soft border border-lib-border text-lib-ink font-bold text-sm hover:border-[#0F766E] transition">+</button>
-                      </div>
-                      <button onclick="confirmRemoveBook('${book.id}')" class="text-[11px] font-semibold text-[#DC2626] hover:text-[#991B1B] border border-[#FECACA] bg-[#FEF2F2] px-3 py-1 rounded-full transition">
-                        Remove Book
-                      </button>
-                    </div>
+                  ${!isAdmin ? `
+                    <button
+                      onclick="issueBook('${escapeHtml(book.id)}')"
+                      ${avail <= 0 || hasActiveLoan ? 'disabled' : ''}
+                      class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                        hasActiveLoan
+                          ? 'bg-slate-100 text-slate-500 cursor-not-allowed'
+                          : avail <= 0
+                            ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                            : 'bg-lib-accent hover:bg-lib-accentDark text-white'
+                      }">
+                      ${hasActiveLoan ? 'Issued' : (avail <= 0 ? 'Out' : 'Issue')}
+                    </button>
                   ` : ''}
                 </div>
               `;
@@ -953,335 +336,179 @@
 
     function renderMyBooksTab(user) {
       const isAdmin = user.role === 'admin';
-      const relevantLoans = isAdmin ? state.loans : state.loans.filter(l => l.userId === user.id);
-      const issuedLoans = relevantLoans.filter(l => l.status === 'issued' || l.status === 'overdue');
-      const historyLoans = relevantLoans.filter(l => l.status === 'returned');
+      const scoped = isAdmin ? state.loans : state.loans.filter(l => l.userId === user.id);
+      const activeLoans = scoped.filter(l => l.status === 'Issued');
+      const historyLoans = scoped.filter(l => l.status === 'Returned');
+      const list = state.myBooksSubTab === 'active' ? activeLoans : historyLoans;
 
       return `
-        <div class="px-4 pt-4 pb-24 fade-in">
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <h1 class="font-serif text-lib-ink text-lg font-bold">${isAdmin ? 'All Loans & Alerts' : 'My Books & Alerts'}</h1>
-            <button onclick="testOverdueAlert()" class="text-brand-gold hover:text-[#92400E] text-xs font-bold shrink-0 transition">
-              Test Overdue Alert
-            </button>
+        <div class="space-y-4 fade-in">
+          <div class="grid grid-cols-2 bg-white p-1 rounded-2xl border border-lib-border card-shadow">
+            <button onclick="setMyBooksSubTab('active')" class="py-2 rounded-xl text-xs font-bold ${state.myBooksSubTab === 'active' ? 'bg-lib-accent text-white' : 'text-lib-muted'}">Active (${activeLoans.length})</button>
+            <button onclick="setMyBooksSubTab('history')" class="py-2 rounded-xl text-xs font-bold ${state.myBooksSubTab === 'history' ? 'bg-lib-accent text-white' : 'text-lib-muted'}">History (${historyLoans.length})</button>
           </div>
 
-          ${renderRegBanner(user)}
-
-          <div class="grid grid-cols-2 border-b border-lib-border mb-4">
-            <button onclick="switchMyBooksTab('issued')"
-              class="py-2.5 text-sm font-semibold transition border-b-2 ${state.myBooksTab === 'issued' ? 'text-[#0F766E] border-[#0F766E]' : 'text-lib-muted border-transparent'}">
-              ${isAdmin ? `All Issued (${issuedLoans.length})` : `Issued (${issuedLoans.length})`}
-            </button>
-            <button onclick="switchMyBooksTab('history')"
-              class="py-2.5 text-sm font-semibold transition border-b-2 ${state.myBooksTab === 'history' ? 'text-[#0F766E] border-[#0F766E]' : 'text-lib-muted border-transparent'}">
-              History (${historyLoans.length})
-            </button>
+          <div class="space-y-3">
+            ${list.length === 0 ? `
+              <div class="bg-white border border-lib-border rounded-2xl p-8 text-center text-sm text-lib-muted card-shadow">
+                ${state.myBooksSubTab === 'active' ? 'No active borrowed books.' : 'No returned books in history yet.'}
+              </div>
+            ` : list.map(item => `
+              <div class="bg-white border border-lib-border/70 rounded-2xl p-4 card-shadow">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 class="font-bold text-base text-lib-ink leading-snug">${escapeHtml(item.bookTitle)}</h3>
+                    ${isAdmin ? `<p class="text-xs text-lib-muted mt-0.5">Student: ${escapeHtml(item.userName)} (${escapeHtml(item.userId)})</p>` : ''}
+                    <p class="text-xs text-lib-muted mt-1">Issued On: ${escapeHtml(item.issuedOn)}${item.returnedOn ? ` • Returned: ${escapeHtml(item.returnedOn)}` : ''}</p>
+                  </div>
+                  <div class="flex flex-col items-end gap-2 shrink-0">
+                    <span class="text-[11px] font-bold text-white px-3 py-1 rounded-full ${item.status === 'Issued' ? 'bg-status-active' : 'bg-status-returned'}">${escapeHtml(item.status)}</span>
+                    ${item.status === 'Issued' ? `<button onclick="returnBook('${escapeHtml(item.id)}')" class="text-xs font-bold text-lib-accent hover:underline">Return</button>` : ''}
+                  </div>
+                </div>
+              </div>
+            `).join('')}
           </div>
-
-          ${state.myBooksTab === 'issued' ? `
-            <div class="space-y-3">
-              ${issuedLoans.length === 0 ? `
-                <div class="bg-white border border-lib-border/60 rounded-2xl p-8 text-center text-lib-muted text-sm card-shadow">
-                  No active issued books.
-                  <div class="mt-3">
-                    <button onclick="switchTab('catalog')" class="bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-bold px-4 py-2 rounded-full">Browse Catalog</button>
-                  </div>
-                </div>
-              ` : issuedLoans.map(item => `
-                <div class="bg-white border border-lib-border/60 rounded-2xl p-4 card-shadow">
-                  <div class="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 class="text-lib-ink font-bold text-base leading-snug">${escapeHtml(item.bookTitle)}</h3>
-                      ${isAdmin ? `<p class="text-lib-muted text-xs mt-0.5">Student: <span class="font-semibold text-lib-ink">${escapeHtml(item.userName)}</span> (${escapeHtml(item.userId)})</p>` : ''}
-                    </div>
-                    <span class="shrink-0 text-[11px] font-bold text-white px-3 py-1 rounded-full ${item.status === 'overdue' ? 'bg-status-overdue' : 'bg-status-due'}">
-                      ${item.status === 'overdue' ? 'Overdue' : 'Due in 7 Days'}
-                    </span>
-                  </div>
-                  <p class="text-lib-muted text-xs mt-2">Issued On: ${escapeHtml(item.issuedOn)}</p>
-                  <p class="text-lib-muted text-xs mt-1">Due On: ${escapeHtml(item.dueOn)}</p>
-                  <button onclick="markReturned('${item.id}')"
-                    class="mt-3.5 bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-sm transition">
-                    Mark Returned
-                  </button>
-                </div>
-              `).join('')}
-            </div>
-          ` : `
-            <div class="space-y-3">
-              ${historyLoans.length === 0 ? `
-                <div class="bg-white border border-lib-border/60 rounded-2xl p-8 text-center text-lib-muted text-sm card-shadow">
-                  No returned books in history yet.
-                </div>
-              ` : historyLoans.map(item => `
-                <div class="bg-white border border-lib-border/60 rounded-2xl p-4 card-shadow">
-                  <div class="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 class="text-lib-ink font-bold text-base leading-snug">${escapeHtml(item.bookTitle)}</h3>
-                      ${isAdmin ? `<p class="text-lib-muted text-xs mt-0.5">Student: ${escapeHtml(item.userName)} (${escapeHtml(item.userId)})</p>` : ''}
-                    </div>
-                    <span class="shrink-0 text-[11px] font-bold text-white px-3 py-1 rounded-full bg-status-active">Returned</span>
-                  </div>
-                  <p class="text-lib-muted text-xs mt-2">Issued On: ${escapeHtml(item.issuedOn)}</p>
-                  <p class="text-lib-muted text-xs mt-1">Returned On: ${escapeHtml(item.returnedOn)}</p>
-                </div>
-              `).join('')}
-            </div>
-          `}
         </div>
       `;
     }
 
     function renderProfileTab(user) {
-      const toneObj = NOTIFICATION_TONES.find(t => t.id === user.tone) || NOTIFICATION_TONES[0];
+      const myActive = state.loans.filter(l => l.userId === user.id && l.status === 'Issued').length;
+      const myReturned = state.loans.filter(l => l.userId === user.id && l.status === 'Returned').length;
+
       return `
-        <div class="px-4 pt-4 pb-24 fade-in">
-          <h1 class="font-serif text-lib-ink text-lg font-bold text-center mb-4">My Profile</h1>
+        <div class="space-y-4 fade-in">
+          <div class="bg-white border border-lib-border rounded-3xl p-6 card-shadow flex flex-col items-center text-center">
+            ${renderAvatar(user, 84)}
+            <h2 class="font-serif text-xl font-bold text-lib-ink mt-3">${escapeHtml(user.name)}</h2>
+            <p class="text-xs text-lib-muted mt-0.5">ID: ${escapeHtml(user.id)} • ${escapeHtml(user.role.toUpperCase())}</p>
+            ${user.phone ? `<p class="text-xs text-lib-muted mt-0.5">Phone: ${escapeHtml(user.phone)}</p>` : ''}
 
-          <div class="bg-white border border-lib-border/60 rounded-2xl p-5 flex flex-col items-center text-center mb-5 card-shadow">
-            ${renderAvatar(user, 86)}
-            <h2 class="font-serif text-lib-ink text-xl font-bold mt-3">${escapeHtml(user.name)}</h2>
-            <p class="text-lib-muted text-sm mt-0.5">ID: ${escapeHtml(user.id)} • Roll: ${escapeHtml(user.rollNo)}</p>
-            <p class="text-brand-gold text-sm font-semibold mt-0.5">${escapeHtml(user.college)}</p>
-            ${user.mobile ? `<p class="text-lib-muted text-sm mt-0.5">${escapeHtml(user.mobile)}</p>` : ''}
-          </div>
-
-          ${renderRegBanner(user)}
-
-          <form onsubmit="saveProfile(event)" class="bg-white border border-lib-border/60 rounded-2xl p-5 space-y-4 mb-5 card-shadow">
-            <div class="floating-group">
-              <label class="floating-label">Full Name</label>
-              <input id="prof-name" type="text" value="${escapeHtml(user.name)}" required class="floating-input" />
-            </div>
-            <div class="floating-group">
-              <label class="floating-label">Student Roll No</label>
-              <input id="prof-roll" type="text" value="${escapeHtml(user.rollNo)}" required class="floating-input" />
-            </div>
-            <div class="floating-group">
-              <label class="floating-label">College Name</label>
-              <input id="prof-college" type="text" value="${escapeHtml(user.college)}" required class="floating-input" />
-            </div>
-            <div class="floating-group">
-              <label class="floating-label">Phone Number (optional)</label>
-              <input id="prof-mobile" type="tel" value="${escapeHtml(user.mobile || '')}" class="floating-input" />
-            </div>
-            <button type="submit" class="w-full bg-[#0F766E] hover:bg-[#115E59] text-white font-bold text-sm py-3.5 rounded-full shadow-sm transition">
-              Save Profile
-            </button>
-          </form>
-
-          <div class="bg-white border border-lib-border/60 rounded-2xl p-4 mb-5 card-shadow">
-            <h3 class="font-serif text-lib-ink font-bold text-base">Overdue Notification Tone</h3>
-            <p class="text-lib-muted text-xs mt-1 mb-3">Current: ${escapeHtml(toneObj.name)}</p>
-            <button onclick="openToneModal()" class="w-full bg-lib-soft hover:bg-[#DCF0EA] border border-lib-border text-[#0F766E] font-bold text-sm py-3 rounded-full transition">
-              Choose Notifying Tone
-            </button>
-          </div>
-
-          <form onsubmit="changePassword(event)" class="bg-white border border-lib-border/60 rounded-2xl p-4 space-y-3 mb-4 card-shadow">
-            <input id="new-pw" type="password" placeholder="New Password" required class="floating-input" />
-            <button type="submit" class="w-full bg-[#0F766E] hover:bg-[#115E59] text-white font-bold text-sm py-3.5 rounded-full shadow-sm transition">
-              Change Password
-            </button>
-          </form>
-
-          <button onclick="handleLogout()"
-            class="w-full bg-white hover:bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] font-bold text-sm py-3 rounded-full transition card-shadow">
-            Logout
-          </button>
-        </div>
-      `;
-    }
-
-    function renderBottomNav() {
-      const items = [
-        { id: 'home', label: 'Home', icon: '<path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>' },
-        { id: 'catalog', label: 'Catalog', icon: '<path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/>' },
-        { id: 'mybooks', label: 'My Books', icon: '<path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>' },
-        { id: 'profile', label: 'Profile', icon: '<path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5.33 0-8 2.67-8 4v2h16v-2c0-1.33-2.67-4-8-4z"/>' }
-      ];
-      return `
-        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-lib-border/80 px-2 py-2 flex items-center justify-around z-40 shadow-[0_-4px_20px_rgba(15,62,54,0.06)]">
-          ${items.map(it => {
-            const active = state.currentTab === it.id;
-            return `
-              <button onclick="switchTab('${it.id}')" class="flex flex-col items-center gap-1 flex-1 transition">
-                <div class="px-4 py-1 rounded-full transition ${active ? 'bg-[#D7ECE6] text-[#0F766E]' : 'text-[#6A837E]'}">
-                  <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor">${it.icon}</svg>
-                </div>
-                <span class="text-[11px] font-semibold ${active ? 'text-[#0F766E]' : 'text-[#6A837E]'}">${it.label}</span>
-              </button>
-            `;
-          }).join('')}
-        </nav>
-      `;
-    }
-
-    // =========================================================================
-    // MODALS
-    // =========================================================================
-    function closeModal() {
-      document.getElementById('modal-container').innerHTML = '';
-    }
-
-    function openNotificationsModal() {
-      const user = getUser();
-      if (!user) return;
-      const list = user.notifications || [];
-      document.getElementById('modal-container').innerHTML = `
-        <div class="fixed inset-0 bg-[#0D2D27]/50 backdrop-blur-[2px] z-50 flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
-          <div class="bg-white border border-lib-border rounded-2xl w-full max-w-[440px] p-5 fade-in card-shadow">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-serif text-lib-ink font-bold text-lg">Notifications</h3>
-              <button onclick="closeModal()" class="text-lib-muted hover:text-lib-ink p-1">✕</button>
-            </div>
-            <div class="space-y-2.5 max-h-[60vh] overflow-y-auto">
-              ${list.length === 0 ? '<p class="text-lib-muted text-sm text-center py-6">No notifications.</p>' :
-                list.map(n => `
-                  <div class="bg-lib-soft border border-lib-border/60 rounded-xl p-3">
-                    <p class="text-lib-ink text-sm">${escapeHtml(n.text)}</p>
-                    <p class="text-lib-muted text-[11px] mt-1">${escapeHtml(n.time)}</p>
-                  </div>
-                `).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function openToneModal() {
-      const user = getUser();
-      if (!user) return;
-      document.getElementById('modal-container').innerHTML = `
-        <div class="fixed inset-0 bg-[#0D2D27]/50 backdrop-blur-[2px] z-50 flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
-          <div class="bg-white border border-lib-border rounded-2xl w-full max-w-[440px] p-5 fade-in card-shadow">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-serif text-lib-ink font-bold text-lg">Choose Notification Tone</h3>
-              <button onclick="closeModal()" class="text-lib-muted hover:text-lib-ink p-1">✕</button>
-            </div>
-            <div class="space-y-2.5">
-              ${NOTIFICATION_TONES.map(t => `
-                <button onclick="selectTone('${t.id}')"
-                  class="w-full text-left p-3.5 rounded-xl border transition flex items-center justify-between ${
-                    user.tone === t.id ? 'bg-[#F0FDFA] border-[#0F766E]' : 'bg-lib-soft border-lib-border/60 hover:border-[#0F766E]/60'
-                  }">
-                  <div>
-                    <div class="text-lib-ink font-semibold text-sm">${escapeHtml(t.name)}</div>
-                    <div class="text-lib-muted text-xs mt-0.5">${escapeHtml(t.desc)}</div>
-                  </div>
-                  <span class="text-[#0F766E] text-xs font-bold">${user.tone === t.id ? 'Selected' : 'Preview'}</span>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function openAddBookModal() {
-      document.getElementById('modal-container').innerHTML = `
-        <div class="fixed inset-0 bg-[#0D2D27]/50 backdrop-blur-[2px] z-50 flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
-          <div class="bg-white border border-lib-border rounded-2xl w-full max-w-[440px] p-5 fade-in card-shadow">
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-serif text-lib-ink font-bold text-lg">Add New Book (Admin)</h3>
-              <button onclick="closeModal()" class="text-lib-muted hover:text-lib-ink p-1">✕</button>
-            </div>
-            <form onsubmit="handleAddBook(event)" class="space-y-3">
-              <input id="ab-title" type="text" placeholder="Book Title" required class="floating-input py-2.5 text-sm" />
-              <input id="ab-author" type="text" placeholder="Author Name" required class="floating-input py-2.5 text-sm" />
-              <select id="ab-cat" class="floating-input py-2.5 text-sm">
-                ${CATEGORIES.filter(c => c !== 'All').map(c => `<option value="${c}">${c}</option>`).join('')}
-              </select>
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="text-[11px] text-lib-muted font-medium block mb-1">Rating (1–5)</label>
-                  <input id="ab-rating" type="number" step="0.1" min="1" max="5" value="4.7" required class="floating-input py-2.5 text-sm" />
-                </div>
-                <div>
-                  <label class="text-[11px] text-lib-muted font-medium block mb-1">Total Copies</label>
-                  <input id="ab-copies" type="number" min="1" max="100" value="3" required class="floating-input py-2.5 text-sm" />
-                </div>
+            <div class="grid grid-cols-2 gap-3 w-full mt-5">
+              <div class="bg-[#F4F7F5] rounded-2xl p-3 border border-lib-border">
+                <div class="text-xl font-extrabold text-lib-ink">${myActive}</div>
+                <div class="text-[11px] text-lib-muted font-medium">Active Loans</div>
               </div>
-              <button type="submit" class="w-full bg-[#0F766E] hover:bg-[#115E59] text-white font-bold text-sm py-3 rounded-full transition mt-1">
-                Add to Catalogue
-              </button>
+              <div class="bg-[#F4F7F5] rounded-2xl p-3 border border-lib-border">
+                <div class="text-xl font-extrabold text-lib-ink">${myReturned}</div>
+                <div class="text-[11px] text-lib-muted font-medium">Returned</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-lib-border rounded-2xl p-4 card-shadow space-y-2.5">
+            <button onclick="togglePasswordModal(true)" class="w-full py-2.5 px-4 rounded-xl border border-lib-border text-sm font-semibold text-lib-ink hover:bg-[#F4F7F5] text-left">Change Password</button>
+            <button onclick="logout()" class="w-full py-2.5 px-4 rounded-xl bg-red-50 text-red-700 text-sm font-bold hover:bg-red-100 text-left">Sign Out</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModals() {
+      let html = '';
+      if (state.showAddBookModal) {
+        html += `
+          <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+            <form onsubmit="handleAddBook(event)" class="bg-white rounded-3xl p-6 w-full max-w-md space-y-3 card-shadow fade-in">
+              <h3 class="font-serif text-lg font-bold text-lib-ink">Add New Book</h3>
+              <input id="book-title" type="text" required placeholder="Book Title" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm" />
+              <input id="book-author" type="text" required placeholder="Author" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm" />
+              <input id="book-category" type="text" required placeholder="Category (e.g. CS)" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm" />
+              <input id="book-copies" type="number" min="1" value="3" required placeholder="Copies" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm" />
+              <div class="flex gap-2 pt-2">
+                <button type="button" onclick="toggleAddBookModal(false)" class="flex-1 py-2.5 rounded-xl border border-lib-border text-sm font-semibold">Cancel</button>
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-lib-accent text-white text-sm font-bold">Save</button>
+              </div>
             </form>
           </div>
-        </div>
-      `;
-    }
-
-    function confirmRemoveBook(bookId) {
-      const book = state.books.find(b => b.id === bookId);
-      if (!book) return;
-      document.getElementById('modal-container').innerHTML = `
-        <div class="fixed inset-0 bg-[#0D2D27]/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
-          <div class="bg-white border border-lib-border rounded-2xl w-full max-w-[380px] p-5 fade-in text-center card-shadow">
-            <h3 class="font-serif text-lib-ink font-bold text-lg">Remove Book?</h3>
-            <p class="text-lib-muted text-sm mt-2">
-              Are you sure you want to delete <span class="text-lib-ink font-semibold">"${escapeHtml(book.title)}"</span> from the catalogue?
-            </p>
-            <div class="grid grid-cols-2 gap-3 mt-5">
-              <button onclick="closeModal()" class="py-2.5 rounded-full border border-lib-border text-lib-ink font-semibold text-sm hover:bg-lib-soft transition">Cancel</button>
-              <button onclick="removeBook('${book.id}')" class="py-2.5 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-sm transition">Delete</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // ACTIONS (Synced to Firestore + Local Cache)
-    // =========================================================================
-    function toggleLoginPassword() {
-      state.showLoginPassword = !state.showLoginPassword;
-      const input = document.getElementById('login-pw');
-      const val = input ? input.value : '';
-      const idInput = document.getElementById('login-id');
-      const idVal = idInput ? idInput.value : '';
-      render();
-      const newId = document.getElementById('login-id');
-      const newPw = document.getElementById('login-pw');
-      if (newId) newId.value = idVal;
-      if (newPw) {
-        newPw.value = val;
-        newPw.focus();
+        `;
       }
+      if (state.showPasswordModal) {
+        html += `
+          <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+            <form onsubmit="handleChangePassword(event)" class="bg-white rounded-3xl p-6 w-full max-w-md space-y-3 card-shadow fade-in">
+              <h3 class="font-serif text-lg font-bold text-lib-ink">Change Password</h3>
+              <input id="new-pass" type="password" required placeholder="New password" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm" />
+              <div class="flex gap-2 pt-2">
+                <button type="button" onclick="togglePasswordModal(false)" class="flex-1 py-2.5 rounded-xl border border-lib-border text-sm font-semibold">Cancel</button>
+                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-lib-accent text-white text-sm font-bold">Update</button>
+              </div>
+            </form>
+          </div>
+        `;
+      }
+      return html;
     }
 
-    function switchAuth(screen) {
-      state.authScreen = screen;
-      render();
-    }
-
-    function switchTab(tab) {
-      state.currentTab = tab;
-      render();
-      window.scrollTo(0, 0);
-    }
-
-    function switchMyBooksTab(tab) {
-      state.myBooksTab = tab;
-      render();
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      const id = document.getElementById('login-id').value.trim();
-      const pw = document.getElementById('login-pw').value.trim();
-      const foundKey = Object.keys(state.users).find(k => k.toLowerCase() === id.toLowerCase());
-      const user = foundKey ? state.users[foundKey] : null;
-
-      if (!user || user.password !== pw) {
-        showToast('Invalid ID or password.', 'error');
+    // =========================================================================
+    // MAIN RENDER & ACTIONS
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('app');
+      const user = getUser();
+      if (!user) {
+        app.innerHTML = renderAuth();
         return;
       }
 
-      state.currentUser = user.id;
-      state.currentTab = 'home';
-      state.showLoginPassword = false;
-      safeSet(SESSION_KEY, user.id);
+      const bodyContent =
+        state.activeTab === 'catalog' ? renderCatalogTab(user) :
+        state.activeTab === 'mybooks' ? renderMyBooksTab(user) :
+        renderProfileTab(user);
+
+      app.innerHTML = `
+        <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-lib-border">
+          <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              ${renderLogo(38)}
+              <div>
+                <div class="font-serif font-bold text-sm text-lib-ink leading-tight">Smart Library</div>
+                <div class="text-[11px] text-lib-muted">${escapeHtml(user.name)}</div>
+              </div>
+            </div>
+            ${renderSyncBadge()}
+          </div>
+        </header>
+
+        <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 pb-24">
+          ${renderRegBanner(user)}
+          ${bodyContent}
+        </main>
+
+        <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-lib-border">
+          <div class="max-w-3xl mx-auto grid grid-cols-3">
+            <button onclick="setTab('catalog')" class="py-3 text-xs font-bold ${state.activeTab === 'catalog' ? 'text-lib-accent border-t-2 border-lib-accent' : 'text-lib-muted'}">Catalog</button>
+            <button onclick="setTab('mybooks')" class="py-3 text-xs font-bold ${state.activeTab === 'mybooks' ? 'text-lib-accent border-t-2 border-lib-accent' : 'text-lib-muted'}">My Books</button>
+            <button onclick="setTab('profile')" class="py-3 text-xs font-bold ${state.activeTab === 'profile' ? 'text-lib-accent border-t-2 border-lib-accent' : 'text-lib-muted'}">Profile</button>
+          </div>
+        </nav>
+        ${renderModals()}
+      `;
+    }
+
+    function setAuthMode(mode) { state.authMode = mode; render(); }
+    function setTab(tab) { state.activeTab = tab; render(); }
+    function setSearchQuery(q) { state.searchQuery = q; render(); }
+    function setMyBooksSubTab(tab) { state.myBooksSubTab = tab; render(); }
+    function toggleAddBookModal(open) { state.showAddBookModal = open; render(); }
+    function togglePasswordModal(open) { state.showPasswordModal = open; render(); }
+    function dismissRegBanner() {
+      const u = getUser();
+      if (u) { u.showRegBanner = false; saveCache(); render(); }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('login-id').value.trim().toUpperCase();
+      const pass = document.getElementById('login-pass').value;
+      const user = state.users.find(u => u.id.toUpperCase() === id && u.password === pass);
+      if (!user) {
+        showToast('Invalid ID or password.', 'error');
+        return;
+      }
+      state.sessionUserId = user.id;
+      try { localStorage.setItem(SESSION_KEY, user.id); } catch (_) {}
       showToast(`Welcome back, ${user.name}!`, 'success');
       render();
     }
@@ -1289,386 +516,189 @@
     async function handleRegister(e) {
       e.preventDefault();
       const name = document.getElementById('reg-name').value.trim();
-      const rollNo = document.getElementById('reg-roll').value.trim();
-      const college = document.getElementById('reg-college').value.trim();
-      const mobile = document.getElementById('reg-mobile').value.trim();
-      const password = document.getElementById('reg-password').value.trim();
-      if (!name || !rollNo || !college || !password) {
-        showToast('Please fill in all required fields.', 'error');
+      const id = document.getElementById('reg-id').value.trim().toUpperCase();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const password = document.getElementById('reg-pass').value;
+      if (!name || !id || !password) return;
+      if (state.users.some(u => u.id.toUpperCase() === id)) {
+        showToast('That ID is already registered.', 'error');
         return;
       }
-
-      const existing = Object.keys(state.users).find(k => k.toLowerCase() === name.toLowerCase());
-      if (existing) {
-        showToast('A user with this Name/ID already exists.', 'error');
-        return;
-      }
-
-      const newUser = {
-        id: name,
-        name,
-        rollNo,
-        college,
-        mobile,
-        password,
-        role: 'student',
-        avatar: null,
-        tone: 'default',
-        showRegBanner: true,
-        favorites: [],
-        notifications: [
-          { id: 'n_' + Date.now(), text: `Registered! Your Login ID is '${name}'.`, time: formatDateTime(new Date()) }
-        ]
-      };
-
-      state.users[name] = newUser;
-      state.currentUser = name;
-      state.currentTab = 'home';
-      safeSet(SESSION_KEY, name);
+      const user = { id, name, role: 'student', password, phone, showRegBanner: true };
+      state.users.push(user);
+      state.sessionUserId = user.id;
+      try { localStorage.setItem(SESSION_KEY, user.id); } catch (_) {}
       saveCache();
-      render();
-      showToast('Account registered successfully!', 'success');
-
-      if (db) {
-        try { await setDoc(doc(db, 'users', name), newUser); } catch (err) { console.warn(err); }
-      }
-    }
-
-    function handleLogout() {
-      state.currentUser = null;
-      state.authScreen = 'login';
-      safeRemove(SESSION_KEY);
-      render();
-    }
-
-    async function dismissRegBanner() {
-      const user = getUser();
-      if (!user) return;
-      user.showRegBanner = false;
-      saveCache();
+      showToast('Account created!', 'success');
       render();
       if (db) {
-        try { await updateDoc(doc(db, 'users', user.id), { showRegBanner: false }); } catch (err) {}
+        try { await setDoc(doc(db, 'users', user.id), user); } catch (_) {}
       }
     }
 
-    function handleSearch(val) {
-      state.searchQuery = val;
+    function logout() {
+      state.sessionUserId = null;
+      state.activeTab = 'catalog';
+      try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
       render();
-      const input = document.querySelector('input[placeholder="Search books..."]');
-      if (input) {
-        input.focus();
-        input.setSelectionRange(val.length, val.length);
-      }
-    }
-
-    function selectCategory(cat) {
-      state.selectedCategory = cat;
-      state.favoritesOnly = false;
-      render();
-    }
-
-    function openFavorites() {
-      state.favoritesOnly = true;
-      state.currentTab = 'catalog';
-      render();
-    }
-
-    function toggleFavoritesFilter() {
-      state.favoritesOnly = false;
-      render();
-    }
-
-    async function toggleFavorite(bookId) {
-      const user = getUser();
-      if (!user) return;
-      user.favorites = user.favorites || [];
-      const idx = user.favorites.indexOf(bookId);
-      if (idx >= 0) user.favorites.splice(idx, 1);
-      else user.favorites.push(bookId);
-      saveCache();
-      render();
-      if (db) {
-        try { await updateDoc(doc(db, 'users', user.id), { favorites: user.favorites }); } catch (err) {}
-      }
     }
 
     async function issueBook(bookId) {
       const user = getUser();
       const book = state.books.find(b => b.id === bookId);
       if (!user || !book) return;
-      if ((book.availableCopies || 0) <= 0) {
-        showToast('This book is currently out of stock.', 'error');
+      if ((book.available ?? 0) <= 0) {
+        showToast('No copies available.', 'error');
         return;
       }
-      if (state.loans.some(l => l.userId === user.id && l.bookId === bookId && l.status !== 'returned')) {
+      if (state.loans.some(l => l.userId === user.id && l.bookId === book.id && l.status === 'Issued')) {
+        showToast('You already have an active copy of this book.', 'info');
         return;
       }
 
-      const now = new Date();
-      const due = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+      book.available -= 1;
       const loan = {
-        id: 'loan_' + Date.now(),
+        id: 'L' + Date.now(),
         bookId: book.id,
         bookTitle: book.title,
         userId: user.id,
         userName: user.name,
-        issuedOn: formatDateTime(now),
-        dueOn: formatDate(due),
-        returnedOn: null,
-        status: 'issued',
+        status: 'Issued',
+        issuedOn: formatDate(new Date()),
+        returnedOn: '',
         createdAt: Date.now()
       };
-
-      const newAvail = Math.max(0, book.availableCopies - 1);
-      book.availableCopies = newAvail;
       state.loans.unshift(loan);
-      user.notifications = user.notifications || [];
-      user.notifications.unshift({
-        id: 'n_' + Date.now(),
-        text: `Issued "${book.title}". Due on ${formatDate(due)}.`,
-        time: formatDateTime(now)
-      });
       saveCache();
+      showToast(`Issued "${book.title}".`, 'success');
       render();
-      showToast(`Issued "${book.title}" (Due in 7 Days)`, 'success');
 
       if (db) {
         try {
           await setDoc(doc(db, 'loans', loan.id), loan);
-          await updateDoc(doc(db, 'books', book.id), { availableCopies: newAvail });
-          await updateDoc(doc(db, 'users', user.id), { notifications: user.notifications });
-        } catch (err) {
-          console.warn('Firestore issue sync error:', err);
-        }
+          await updateDoc(doc(db, 'books', book.id), { available: book.available });
+        } catch (_) {}
       }
     }
 
-    async function markReturned(loanId) {
-      const user = getUser();
+    async function returnBook(loanId) {
       const loan = state.loans.find(l => l.id === loanId);
-      if (!user || !loan || loan.status === 'returned') return;
-
-      const returnedAt = formatDateTime(new Date());
-      loan.status = 'returned';
-      loan.returnedOn = returnedAt;
+      if (!loan || loan.status === 'Returned') return;
+      loan.status = 'Returned';
+      loan.returnedOn = formatDate(new Date());
 
       const book = state.books.find(b => b.id === loan.bookId);
-      let newAvail = null;
       if (book) {
-        newAvail = Math.min(book.totalCopies, (book.availableCopies || 0) + 1);
-        book.availableCopies = newAvail;
+        book.available = Math.min(Number(book.total ?? book.available + 1), Number(book.available ?? 0) + 1);
       }
 
-      user.notifications = user.notifications || [];
-      user.notifications.unshift({
-        id: 'n_' + Date.now(),
-        text: `Returned "${loan.bookTitle}".`,
-        time: returnedAt
-      });
       saveCache();
-      render();
-      showToast(`"${loan.bookTitle}" marked as returned.`, 'success');
-
-      if (db) {
-        try {
-          await updateDoc(doc(db, 'loans', loan.id), { status: 'returned', returnedOn: returnedAt });
-          if (book && newAvail !== null) {
-            await updateDoc(doc(db, 'books', book.id), { availableCopies: newAvail });
-          }
-          await updateDoc(doc(db, 'users', user.id), { notifications: user.notifications });
-        } catch (err) {
-          console.warn('Firestore return sync error:', err);
-        }
-      }
-    }
-
-    async function adjustStock(bookId, delta) {
-      const book = state.books.find(b => b.id === bookId);
-      if (!book) return;
-      const newTotal = Math.max(0, (book.totalCopies || 0) + delta);
-      const newAvail = Math.max(0, Math.min(newTotal, (book.availableCopies || 0) + delta));
-      book.totalCopies = newTotal;
-      book.availableCopies = newAvail;
-      saveCache();
+      showToast(`Returned "${loan.bookTitle}".`, 'success');
       render();
 
       if (db) {
         try {
-          await updateDoc(doc(db, 'books', book.id), { totalCopies: newTotal, availableCopies: newAvail });
-        } catch (err) {
-          console.warn('Firestore stock sync error:', err);
-        }
+          await updateDoc(doc(db, 'loans', loan.id), { status: 'Returned', returnedOn: loan.returnedOn });
+          if (book) await updateDoc(doc(db, 'books', book.id), { available: book.available });
+        } catch (_) {}
       }
     }
 
     async function handleAddBook(e) {
       e.preventDefault();
-      const title = document.getElementById('ab-title').value.trim();
-      const author = document.getElementById('ab-author').value.trim();
-      const category = document.getElementById('ab-cat').value;
-      const rating = parseFloat(document.getElementById('ab-rating').value) || 4.5;
-      const copies = Math.max(1, parseInt(document.getElementById('ab-copies').value, 10) || 3);
-      const palettes = [['#0E3A4D', '#165B73'], ['#0F766E', '#14B8A6'], ['#9A3412', '#C2410C'], ['#065F46', '#047857']];
-      const colors = palettes[Math.floor(Math.random() * palettes.length)];
-
-      const newBook = {
-        id: 'b_' + Date.now(),
-        title,
-        author,
-        category,
-        rating: Number(Math.min(5, Math.max(1, rating)).toFixed(1)),
-        totalCopies: copies,
-        availableCopies: copies,
-        colors
-      };
-
-      state.books.unshift(newBook);
+      const title = document.getElementById('book-title').value.trim();
+      const author = document.getElementById('book-author').value.trim();
+      const category = document.getElementById('book-category').value.trim();
+      const copies = Math.max(1, parseInt(document.getElementById('book-copies').value, 10) || 1);
+      const book = { id: 'B' + Date.now(), title, author, category, total: copies, available: copies };
+      state.books.unshift(book);
+      state.showAddBookModal = false;
       saveCache();
-      closeModal();
-      render();
-      showToast(`Added "${title}" (${copies} copies)!`, 'success');
-
-      if (db) {
-        try { await setDoc(doc(db, 'books', newBook.id), newBook); } catch (err) { console.warn(err); }
-      }
-    }
-
-    async function removeBook(bookId) {
-      state.books = state.books.filter(b => b.id !== bookId);
-      saveCache();
-      closeModal();
-      render();
-      showToast('Book removed from catalogue.', 'info');
-
-      if (db) {
-        try { await deleteDoc(doc(db, 'books', bookId)); } catch (err) { console.warn(err); }
-      }
-    }
-
-    async function testOverdueAlert() {
-      const user = getUser();
-      if (!user) return;
-      playTone(user.tone);
-      user.notifications = user.notifications || [];
-      user.notifications.unshift({
-        id: 'ov_' + Date.now(),
-        text: 'Overdue Alert Test: Please return overdue books to avoid late fines.',
-        time: formatDateTime(new Date())
-      });
-      saveCache();
-      showToast('Overdue Alert! Please return your due books soon.', 'error');
-      if (db) {
-        try { await updateDoc(doc(db, 'users', user.id), { notifications: user.notifications }); } catch (err) {}
-      }
-    }
-
-    async function selectTone(toneId) {
-      const user = getUser();
-      if (!user) return;
-      user.tone = toneId;
-      playTone(toneId);
-      saveCache();
-      const tone = NOTIFICATION_TONES.find(t => t.id === toneId);
-      showToast(`Tone set to: ${tone.name}`, 'success');
-      closeModal();
+      showToast('Book added to catalog.', 'success');
       render();
       if (db) {
-        try { await updateDoc(doc(db, 'users', user.id), { tone: toneId }); } catch (err) {}
+        try { await setDoc(doc(db, 'books', book.id), book); } catch (_) {}
       }
     }
 
-    async function saveProfile(e) {
+    async function handleChangePassword(e) {
       e.preventDefault();
       const user = getUser();
-      if (!user) return;
-      user.name = document.getElementById('prof-name').value.trim();
-      user.rollNo = document.getElementById('prof-roll').value.trim();
-      user.college = document.getElementById('prof-college').value.trim();
-      user.mobile = document.getElementById('prof-mobile').value.trim();
+      const nextPass = document.getElementById('new-pass').value;
+      if (!user || !nextPass) return;
+      user.password = nextPass;
+      state.showPasswordModal = false;
       saveCache();
-      showToast('Profile saved successfully!', 'success');
+      showToast('Password updated.', 'success');
       render();
       if (db) {
-        try {
-          await updateDoc(doc(db, 'users', user.id), {
-            name: user.name, rollNo: user.rollNo, college: user.college, mobile: user.mobile
-          });
-        } catch (err) {}
+        try { await updateDoc(doc(db, 'users', user.id), { password: nextPass }); } catch (_) {}
       }
     }
 
-    async function changePassword(e) {
-      e.preventDefault();
-      const user = getUser();
-      if (!user) return;
-      const newPw = document.getElementById('new-pw').value.trim();
-      if (!newPw) {
-        showToast('Please enter a password.', 'error');
-        return;
-      }
-      user.password = newPw;
-      saveCache();
-      document.getElementById('new-pw').value = '';
-      showToast('Password updated successfully!', 'success');
-      render();
-      if (db) {
-        try { await updateDoc(doc(db, 'users', user.id), { password: newPw }); } catch (err) {}
-      }
-    }
-
-    function handleAvatarUpload(e) {
-      const file = e.target.files?.[0];
-      const user = getUser();
-      if (!file || !user) return;
-      const reader = new FileReader();
-      reader.onload = async function (evt) {
-        user.avatar = evt.target.result;
-        saveCache();
-        showToast('Profile photo updated!', 'success');
-        render();
-        if (db) {
-          try { await updateDoc(doc(db, 'users', user.id), { avatar: user.avatar }); } catch (err) {}
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    // Expose handlers for inline HTML attributes inside ES module
     Object.assign(window, {
-      toggleLoginPassword, switchAuth, switchTab, switchMyBooksTab,
-      handleLogin, handleRegister, handleLogout, dismissRegBanner,
-      handleSearch, selectCategory, openFavorites, toggleFavoritesFilter,
-      toggleFavorite, issueBook, markReturned, adjustStock,
-      openAddBookModal, handleAddBook, confirmRemoveBook, removeBook,
-      testOverdueAlert, openToneModal, selectTone, openNotificationsModal,
-      closeModal, saveProfile, changePassword, handleAvatarUpload
+      setAuthMode, setTab, setSearchQuery, setMyBooksSubTab,
+      toggleAddBookModal, togglePasswordModal, dismissRegBanner,
+      handleLogin, handleRegister, logout,
+      issueBook, returnBook, handleAddBook, handleChangePassword
     });
 
     // =========================================================================
-    // MAIN RENDER
+    // INIT & FIRESTORE SYNC
     // =========================================================================
-    function render() {
-      const root = document.getElementById('app');
-      if (!root) return;
-      const user = getUser();
+    loadCache();
+    try {
+      const savedSession = localStorage.getItem(SESSION_KEY);
+      if (savedSession && state.users.some(u => u.id === savedSession)) {
+        state.sessionUserId = savedSession;
+      }
+    } catch (_) {}
+    render();
 
-      if (!user) {
-        root.innerHTML = state.authScreen === 'register' ? renderRegisterScreen() : renderLoginScreen();
-        return;
+    try {
+      const fbApp = initializeApp(firebaseConfig);
+      db = getFirestore(fbApp);
+
+      const existingBooks = await getDocs(collection(db, 'books'));
+      if (existingBooks.empty) {
+        for (const b of SEED_BOOKS) await setDoc(doc(db, 'books', b.id), b);
+      }
+      const existingUsers = await getDocs(collection(db, 'users'));
+      if (existingUsers.empty) {
+        for (const u of SEED_USERS) await setDoc(doc(db, 'users', u.id), u);
       }
 
-      let content = '';
-      if (state.currentTab === 'home') content = renderHomeTab(user);
-      else if (state.currentTab === 'catalog') content = renderCatalogTab(user);
-      else if (state.currentTab === 'mybooks') content = renderMyBooksTab(user);
-      else if (state.currentTab === 'profile') content = renderProfileTab(user);
+      onSnapshot(collection(db, 'users'), snap => {
+        const list = [];
+        snap.forEach(d => list.push({ ...d.data(), id: d.id }));
+        if (list.length) state.users = list;
+        syncStatus = 'live';
+        saveCache();
+        render();
+      }, () => { syncStatus = 'offline'; render(); });
 
-      root.innerHTML = content + renderBottomNav();
+      onSnapshot(collection(db, 'books'), snap => {
+        const list = [];
+        snap.forEach(d => list.push({ ...d.data(), id: d.id }));
+        if (list.length) state.books = list;
+        syncStatus = 'live';
+        saveCache();
+        render();
+      }, () => { syncStatus = 'offline'; render(); });
+
+      onSnapshot(collection(db, 'loans'), snap => {
+        const list = [];
+        snap.forEach(d => list.push({ ...d.data(), id: d.id }));
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.loans = list;
+        syncStatus = 'live';
+        saveCache();
+        render();
+      }, () => { syncStatus = 'offline'; render(); });
+    } catch (_) {
+      syncStatus = 'offline';
+      render();
     }
-
-    render();
-    initFirebase();
   </script>
 </body>
 </html>
