@@ -147,6 +147,14 @@
     const SESSION_KEY = 'smart_library_session_uid';
     const CATEGORIES = ['All', 'Programming', 'Fiction', 'Science', 'History', 'Business', 'Mathematics', 'Self-Help'];
 
+    const REJECTION_REASONS = [
+      'Verification code mismatch or expired',
+      'Book stock unavailable for reservation',
+      'Student has pending overdue fines',
+      'Damaged book reported on return',
+      'Duplicate or invalid library request'
+    ];
+
     const NOTIFICATION_TONES = [
       { id: 'default', name: 'Default Notification Tone', desc: 'Warm two-note library chime' },
       { id: 'soft', name: 'Soft Bell', desc: 'Gentle resonant bell ping' },
@@ -262,6 +270,54 @@
       try { localStorage.removeItem(key); } catch (e) {}
     }
 
+    const CODE_EXPIRY_MS = 12 * 60 * 60 * 1000;
+    const COMPLAINT_TTL_MS = 10 * 60 * 60 * 1000;
+
+    function generate5Code() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 5; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function formatRemaining(ms) {
+      if (ms <= 0) return 'Expired';
+      const totalMins = Math.floor(ms / 60000);
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      return hrs > 0 ? `${hrs}h ${mins}m left` : `${mins}m left`;
+    }
+
+    async function cleanupExpiredRecords() {
+      const now = Date.now();
+      let reqChanged = false;
+
+      for (const r of state.requests) {
+        if (r.status === 'pending' && now > (r.expiresAt || 0)) {
+          r.status = 'expired';
+          reqChanged = true;
+          if (db) {
+            try { await updateDoc(doc(db, 'requests', r.id), { status: 'expired' }); } catch (e) {}
+          }
+        }
+      }
+
+      const staleComplaints = state.complaints.filter(c => now - (c.createdAt || 0) > COMPLAINT_TTL_MS);
+      if (staleComplaints.length > 0) {
+        state.complaints = state.complaints.filter(c => now - (c.createdAt || 0) <= COMPLAINT_TTL_MS);
+        if (db) {
+          for (const c of staleComplaints) {
+            try { await deleteDoc(doc(db, 'complaints', c.id)); } catch (e) {}
+          }
+        }
+      }
+
+      if (reqChanged || staleComplaints.length > 0) {
+        saveCache();
+        render();
+      }
+    }
+
     let state = {
       currentUser: null,
       currentTab: 'home',
@@ -273,7 +329,9 @@
       showLoginPassword: false,
       books: SEED_BOOKS.map(b => ({ ...b })),
       users: JSON.parse(JSON.stringify(SEED_USERS)),
-      loans: SEED_LOANS.map(l => ({ ...l }))
+      loans: SEED_LOANS.map(l => ({ ...l })),
+      requests: [],
+      complaints: []
     };
 
     function loadCache() {
@@ -294,6 +352,12 @@
           if (parsed && Array.isArray(parsed.loans)) {
             state.loans = parsed.loans;
           }
+          if (parsed && Array.isArray(parsed.requests)) {
+            state.requests = parsed.requests;
+          }
+          if (parsed && Array.isArray(parsed.complaints)) {
+            state.complaints = parsed.complaints;
+          }
         }
         const savedUid = safeGet(SESSION_KEY);
         if (savedUid && state.users[savedUid]) {
@@ -309,7 +373,9 @@
         safeSet(STORAGE_KEY, JSON.stringify({
           books: state.books,
           users: state.users,
-          loans: state.loans
+          loans: state.loans,
+          requests: state.requests,
+          complaints: state.complaints
         }));
       } catch (e) {}
     }
@@ -346,6 +412,27 @@
           syncStatus = 'offline';
           render();
         });
+
+        onSnapshot(collection(db, 'requests'), (snapshot) => {
+          const list = [];
+          snapshot.forEach(d => list.push({ ...d.data(), id: d.id }));
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.requests = list;
+          saveCache();
+          render();
+        });
+
+        onSnapshot(collection(db, 'complaints'), (snapshot) => {
+          const list = [];
+          snapshot.forEach(d => list.push({ ...d.data(), id: d.id }));
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.complaints = list;
+          saveCache();
+          render();
+        });
+
+        cleanupExpiredRecords();
+        setInterval(cleanupExpiredRecords, 60 * 1000);
 
         onSnapshot(collection(db, 'users'), (snapshot) => {
           const map = {};
@@ -644,6 +731,7 @@
       const issuedCount = relevantLoans.filter(l => l.status === 'issued' || l.status === 'overdue').length;
       const returnedCount = relevantLoans.filter(l => l.status === 'returned').length;
       const overdueCount = relevantLoans.filter(l => l.status === 'overdue').length;
+      const pendingRequests = (state.requests || []).filter(r => r.status === 'pending');
 
       return `
         <div class="px-4 pt-4 pb-24 fade-in">
@@ -728,7 +816,34 @@
               <div class="font-semibold text-sm">Notifications</div>
             </button>
           </div>
+
           ${isAdmin ? `
+            <h3 class="text-[#162925] text-lg font-bold mb-3">Pending Requests (${pendingRequests.length})</h3>
+            <div class="space-y-2.5 mb-6">
+              ${pendingRequests.length === 0 ? `
+                <div class="bg-white border border-[#D6E4DD] rounded-2xl p-4 text-center text-[#556B64] text-xs">
+                  No pending issue/return requests.
+                </div>
+              ` : pendingRequests.map(r => `
+                <div class="bg-white border border-[#DCE8E2] rounded-2xl p-3.5 shadow-sm">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${r.type === 'issue' ? 'bg-[#EBF7F4] text-[#1D9A78]' : 'bg-[#FEF6E4] text-[#B7791F]'}">${r.type}</span>
+                      <div class="text-[#162925] font-bold text-sm mt-1">${escapeHtml(r.bookTitle)}</div>
+                      <div class="text-[#556B64] text-xs">${escapeHtml(r.userName)} (${escapeHtml(r.userId)}) • ${formatRemaining((r.expiresAt || 0) - Date.now())}</div>
+                    </div>
+                    <span class="font-mono text-xs font-extrabold bg-[#162925] text-[#F4C44E] px-2.5 py-1 rounded-lg">${escapeHtml(r.code)}</span>
+                  </div>
+                  <div class="mt-3 flex items-center gap-2">
+                    <input id="verify-${r.id}" type="text" maxlength="5" placeholder="Enter 5-char code"
+                      class="flex-1 bg-[#F6FAF8] border border-[#D6E4DD] rounded-lg px-2.5 py-1.5 text-xs font-mono uppercase outline-none focus:border-[#1D9A78]" />
+                    <button onclick="approveRequest('${r.id}')" class="bg-[#1D9A78] hover:bg-[#167F63] text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">Approve</button>
+                    <button onclick="openRejectModal('${r.id}')" class="bg-[#FDEEEE] text-[#D45A52] border border-[#EBB9B7] text-xs font-bold px-3 py-1.5 rounded-lg transition">Reject</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
             <h3 class="text-[#162925] text-lg font-bold mb-3">Live Issued Logs</h3>
             <div class="space-y-2.5">
               ${state.loans.slice(0, 6).length === 0 ? `
@@ -765,6 +880,11 @@
 
       const userActiveBookIds = new Set(
         state.loans.filter(l => l.userId === user.id && l.status !== 'returned').map(l => l.bookId)
+      );
+      const userPendingIssueBookIds = new Set(
+        (state.requests || [])
+          .filter(r => r.userId === user.id && r.type === 'issue' && r.status === 'pending')
+          .map(r => r.bookId)
       );
 
       return `
@@ -814,6 +934,7 @@
             ` : filtered.map(book => {
               const isFav = (user.favorites || []).includes(book.id);
               const isIssuedByMe = userActiveBookIds.has(book.id);
+              const isPendingByMe = userPendingIssueBookIds.has(book.id);
               const avail = typeof book.availableCopies === 'number' ? book.availableCopies : 0;
               const total = typeof book.totalCopies === 'number' ? book.totalCopies : 0;
               const outOfStock = avail <= 0;
@@ -847,19 +968,20 @@
                       <button onclick="toggleFavorite('${book.id}')" class="p-1 text-lg leading-none ${isFav ? 'text-[#E03E6C]' : 'text-[#9BB0A8] hover:text-[#E03E6C]'}" title="Toggle favorite">
                         ${isFav ? '♥' : '♡'}
                       </button>
-                      <button onclick="issueBook('${book.id}')" ${(isIssuedByMe || outOfStock) ? 'disabled' : ''}
+                      <button onclick="requestBookIssue('${book.id}')" ${(isIssuedByMe || isPendingByMe || outOfStock) ? 'disabled' : ''}
                         class="text-xs font-bold px-3 py-1.5 rounded-full transition ${
                           isIssuedByMe
                             ? 'bg-[#EBF7F4] text-[#1D9A78] border border-[#B5DDD5] cursor-default'
-                            : outOfStock
-                              ? 'bg-[#EAF0ED] text-[#8DA099] border border-[#D6E4DD] cursor-not-allowed'
-                              : 'bg-[#1D9A78] hover:bg-[#167F63] text-white'
+                            : isPendingByMe
+                              ? 'bg-[#FEF6E4] text-[#B7791F] border border-[#F4C44E] cursor-default'
+                              : outOfStock
+                                ? 'bg-[#EAF0ED] text-[#8DA099] border border-[#D6E4DD] cursor-not-allowed'
+                                : 'bg-[#1D9A78] hover:bg-[#167F63] text-white'
                         }">
-                        ${isIssuedByMe ? 'Issued' : outOfStock ? 'Out of Stock' : 'Issue'}
+                        ${isIssuedByMe ? 'Issued' : isPendingByMe ? 'Pending' : outOfStock ? 'Out of Stock' : 'Request Issue'}
                       </button>
                     </div>
                   </div>
-
                   ${isAdmin ? `
                     <div class="mt-3 pt-2.5 border-t border-[#EAF2EE] flex items-center justify-between gap-2">
                       <div class="flex items-center gap-2">
@@ -886,6 +1008,7 @@
       const relevantLoans = isAdmin ? state.loans : state.loans.filter(l => l.userId === user.id);
       const issuedLoans = relevantLoans.filter(l => l.status === 'issued' || l.status === 'overdue');
       const historyLoans = relevantLoans.filter(l => l.status === 'returned');
+      const myRequests = (state.requests || []).filter(r => isAdmin || r.userId === user.id);
 
       return `
         <div class="px-4 pt-4 pb-24 fade-in">
@@ -897,6 +1020,21 @@
           </div>
 
           ${renderRegBanner(user)}
+
+          ${myRequests.length > 0 ? `
+            <div class="mb-4 space-y-2">
+              <div class="text-xs font-bold text-[#556B64] uppercase tracking-wider">Verification Codes (12h Expiry)</div>
+              ${myRequests.slice(0, 4).map(r => `
+                <div class="bg-white border border-[#DCE8E2] rounded-xl p-3 flex items-center justify-between gap-2 shadow-sm">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-[#162925] truncate">${escapeHtml(r.type.toUpperCase())}: ${escapeHtml(r.bookTitle)}</div>
+                    <div class="text-[11px] text-[#556B64]">Status: ${escapeHtml(r.status)}${r.reason ? ' • ' + escapeHtml(r.reason) : ''}</div>
+                  </div>
+                  <span class="font-mono text-xs font-extrabold bg-[#EBF7F4] text-[#1D9A78] border border-[#B5DDD5] px-2.5 py-1 rounded-lg shrink-0">${escapeHtml(r.code)}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
 
           <div class="grid grid-cols-2 border-b border-[#D6E4DD] mb-4">
             <button onclick="switchMyBooksTab('issued')"
@@ -918,25 +1056,36 @@
                     <button onclick="switchTab('catalog')" class="bg-[#1D9A78] hover:bg-[#167F63] text-white text-xs font-bold px-4 py-2 rounded-full">Browse Catalog</button>
                   </div>
                 </div>
-              ` : issuedLoans.map(item => `
-                <div class="bg-white border border-[#DCE8E2] rounded-2xl p-4 shadow-sm">
-                  <div class="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 class="text-[#162925] font-bold text-base leading-snug">${escapeHtml(item.bookTitle)}</h3>
-                      ${isAdmin ? `<p class="text-[#556B64] text-xs mt-0.5">Student: <span class="font-semibold text-[#162925]">${escapeHtml(item.userName)}</span> (${escapeHtml(item.userId)})</p>` : ''}
+              ` : issuedLoans.map(item => {
+                const pendingReturn = (state.requests || []).find(
+                  r => r.loanId === item.id && r.type === 'return' && r.status === 'pending'
+                );
+                return `
+                  <div class="bg-white border border-[#DCE8E2] rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 class="text-[#162925] font-bold text-base leading-snug">${escapeHtml(item.bookTitle)}</h3>
+                        ${isAdmin ? `<p class="text-[#556B64] text-xs mt-0.5">Student: <span class="font-semibold text-[#162925]">${escapeHtml(item.userName)}</span> (${escapeHtml(item.userId)})</p>` : ''}
+                      </div>
+                      <span class="shrink-0 text-[11px] font-bold text-white px-3 py-1 rounded-full ${item.status === 'overdue' ? 'bg-status-overdue' : 'bg-status-due'}">
+                        ${item.status === 'overdue' ? 'Overdue' : 'Due in 7 Days'}
+                      </span>
                     </div>
-                    <span class="shrink-0 text-[11px] font-bold text-white px-3 py-1 rounded-full ${item.status === 'overdue' ? 'bg-status-overdue' : 'bg-status-due'}">
-                      ${item.status === 'overdue' ? 'Overdue' : 'Due in 7 Days'}
-                    </span>
+                    <p class="text-[#556B64] text-xs mt-2">Issued On: ${escapeHtml(item.issuedOn)}</p>
+                    <p class="text-[#556B64] text-xs mt-1">Due On: ${escapeHtml(item.dueOn)}</p>
+                    ${pendingReturn ? `
+                      <div class="mt-3 bg-[#FEF6E4] border border-[#F4C44E] rounded-xl px-3 py-2 text-xs text-[#8E6A32] font-semibold">
+                        Return Code: <span class="font-mono text-[#162925]">${escapeHtml(pendingReturn.code)}</span> (${formatRemaining((pendingReturn.expiresAt || 0) - Date.now())})
+                      </div>
+                    ` : `
+                      <button onclick="requestBookReturn('${item.id}')"
+                        class="mt-3.5 bg-[#1D9A78] hover:bg-[#167F63] text-white text-xs font-bold px-5 py-2.5 rounded-full shadow transition">
+                        Request Return
+                      </button>
+                    `}
                   </div>
-                  <p class="text-[#556B64] text-xs mt-2">Issued On: ${escapeHtml(item.issuedOn)}</p>
-                  <p class="text-[#556B64] text-xs mt-1">Due On: ${escapeHtml(item.dueOn)}</p>
-                  <button onclick="markReturned('${item.id}')"
-                    class="mt-3.5 bg-[#1D9A78] hover:bg-[#167F63] text-white text-xs font-bold px-5 py-2.5 rounded-full shadow transition">
-                    Mark Returned
-                  </button>
-                </div>
-              `).join('')}
+                `;
+              }).join('')}
             </div>
           ` : `
             <div class="space-y-3">
@@ -965,6 +1114,10 @@
 
     function renderProfileTab(user) {
       const toneObj = NOTIFICATION_TONES.find(t => t.id === user.tone) || NOTIFICATION_TONES[0];
+      const visibleComplaints = (state.complaints || []).filter(
+        c => user.role === 'admin' || c.userId === user.id
+      );
+
       return `
         <div class="px-4 pt-4 pb-24 fade-in">
           <h1 class="text-[#162925] text-xl font-bold text-center mb-4">My Profile</h1>
@@ -1008,6 +1161,34 @@
               Choose Notifying Tone
             </button>
           </div>
+
+          <form onsubmit="submitComplaint(event)" class="bg-white border border-[#DCE8E2] rounded-2xl p-4 mb-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[#162925] font-bold text-base">Library Complaint</h3>
+              <span class="text-[10px] font-semibold text-[#556B64] bg-[#F3F8F5] px-2.5 py-1 rounded-full">Auto-deletes in 10h</span>
+            </div>
+            <textarea id="complaint-text" rows="3" required placeholder="Describe book condition, fine, or library issue..."
+              class="w-full bg-[#F6FAF8] border border-[#D6E4DD] focus:border-[#1D9A78] rounded-xl px-3.5 py-2.5 text-sm outline-none"></textarea>
+            <button type="submit" class="w-full bg-[#1F7E94] hover:bg-[#176476] text-white font-bold text-sm py-3 rounded-full transition">
+              Submit Complaint
+            </button>
+            ${visibleComplaints.length > 0 ? `
+              <div class="space-y-2 pt-2 border-t border-[#EAF2EE]">
+                ${visibleComplaints.map(c => `
+                  <div class="bg-[#F6FAF8] border border-[#D6E4DD] rounded-xl p-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-bold text-[#162925]">${escapeHtml(c.userName)} (${escapeHtml(c.userId)})</span>
+                      <span class="text-[10px] text-[#556B64]">${formatRemaining((c.createdAt || 0) + COMPLAINT_TTL_MS - Date.now())}</span>
+                    </div>
+                    <p class="text-xs text-[#556B64] mt-1">${escapeHtml(c.message)}</p>
+                    <button type="button" onclick="downloadComplaintTxt('${c.id}')" class="mt-2 text-[11px] font-bold text-[#1D9A78] underline">
+                      Download .txt
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </form>
 
           <form onsubmit="changePassword(event)" class="space-y-3 mb-4">
             <input id="new-pw" type="password" placeholder="New Password" required minlength="4"
@@ -1135,6 +1316,28 @@
                 Add to Catalogue
               </button>
             </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function openRejectModal(reqId) {
+      const req = (state.requests || []).find(r => r.id === reqId);
+      if (!req) return;
+      document.getElementById('modal-container').innerHTML = `
+        <div class="fixed inset-0 bg-[#162925]/45 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+          <div class="bg-[#F5FAF7] border border-[#D6E4DD] rounded-2xl w-full max-w-[390px] p-5 fade-in shadow-xl">
+            <h3 class="text-[#162925] font-bold text-lg mb-1">Reject Request</h3>
+            <p class="text-xs text-[#556B64] mb-3">${escapeHtml(req.bookTitle)} • ${escapeHtml(req.userName)}</p>
+            <div class="space-y-2">
+              ${REJECTION_REASONS.map(reason => `
+                <button onclick="rejectRequest('${req.id}', '${escapeHtml(reason)}')"
+                  class="w-full text-left bg-white hover:bg-[#FDEEEE] border border-[#D6E4DD] hover:border-[#EBB9B7] rounded-xl px-3.5 py-2.5 text-xs font-semibold text-[#162925] transition">
+                  ${escapeHtml(reason)}
+                </button>
+              `).join('')}
+            </div>
+            <button onclick="closeModal()" class="w-full mt-3 py-2 rounded-full border border-[#D6E4DD] bg-white text-xs font-semibold text-[#556B64]">Cancel</button>
           </div>
         </div>
       `;
@@ -1404,6 +1607,269 @@
       }
     }
 
+    async function requestBookIssue(bookId) {
+      const user = getUser();
+      if (!user) return;
+      const book = state.books.find(b => b.id === bookId);
+      if (!book) return;
+
+      const alreadyIssued = state.loans.some(
+        l => l.userId === user.id && l.bookId === bookId && l.status !== 'returned'
+      );
+      if (alreadyIssued) return showToast('Book already issued to you.');
+
+      const alreadyPending = (state.requests || []).some(
+        r => r.userId === user.id && r.bookId === bookId && r.type === 'issue' && r.status === 'pending'
+      );
+      if (alreadyPending) return showToast('Issue request already pending.');
+
+      if ((book.availableCopies || 0) <= 0) {
+        return showToast('Out of stock.', 'error');
+      }
+
+      const now = Date.now();
+      const req = {
+        id: 'req_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        type: 'issue',
+        status: 'pending',
+        code: generate5Code(),
+        bookId: book.id,
+        bookTitle: book.title,
+        userId: user.id,
+        userName: user.name,
+        createdAt: now,
+        expiresAt: now + CODE_EXPIRY_MS
+      };
+
+      state.requests = [req, ...(state.requests || [])];
+      saveCache();
+      render();
+
+      if (firebaseReady && db) {
+        try {
+          await setDoc(doc(db, 'requests', req.id), req);
+        } catch (err) {
+          console.warn('Issue request sync failed:', err);
+        }
+      }
+
+      showToast(`Issue code: ${req.code} (valid 12h)`, 'success');
+    }
+
+    async function requestBookReturn(loanId) {
+      const user = getUser();
+      if (!user) return;
+      const loan = state.loans.find(l => l.id === loanId);
+      if (!loan || loan.status === 'returned') return;
+
+      const alreadyPending = (state.requests || []).some(
+        r => r.loanId === loan.id && r.type === 'return' && r.status === 'pending'
+      );
+      if (alreadyPending) return showToast('Return request already pending.');
+
+      const now = Date.now();
+      const req = {
+        id: 'req_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        type: 'return',
+        status: 'pending',
+        code: generate5Code(),
+        loanId: loan.id,
+        bookId: loan.bookId,
+        bookTitle: loan.bookTitle,
+        userId: user.id,
+        userName: user.name,
+        createdAt: now,
+        expiresAt: now + CODE_EXPIRY_MS
+      };
+
+      state.requests = [req, ...(state.requests || [])];
+      saveCache();
+      render();
+
+      if (firebaseReady && db) {
+        try {
+          await setDoc(doc(db, 'requests', req.id), req);
+        } catch (err) {
+          console.warn('Return request sync failed:', err);
+        }
+      }
+
+      showToast(`Return code: ${req.code} (valid 12h)`, 'success');
+    }
+
+    async function approveRequest(reqId) {
+      const admin = getUser();
+      if (!admin || admin.role !== 'admin') return;
+      const req = (state.requests || []).find(r => r.id === reqId);
+      if (!req || req.status !== 'pending') return;
+
+      const input = document.getElementById(`verify-${reqId}`);
+      const entered = (input ? input.value : '').trim().toUpperCase();
+      if (entered !== req.code) {
+        return showToast('5-character code does not match.', 'error');
+      }
+      if (Date.now() > (req.expiresAt || 0)) {
+        req.status = 'expired';
+        saveCache();
+        render();
+        return showToast('Request code has expired.', 'error');
+      }
+
+      const now = new Date();
+      req.status = 'approved';
+
+      if (req.type === 'issue') {
+        const book = state.books.find(b => b.id === req.bookId);
+        if (!book || (book.availableCopies || 0) <= 0) {
+          return showToast('Book out of stock.', 'error');
+        }
+        const due = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+        const loan = {
+          id: 'loan_' + Date.now(),
+          bookId: book.id,
+          bookTitle: book.title,
+          userId: req.userId,
+          userName: req.userName,
+          issuedOn: formatDateTime(now),
+          dueOn: formatDate(due),
+          returnedOn: null,
+          status: 'issued',
+          createdAt: Date.now()
+        };
+        book.availableCopies = Math.max(0, book.availableCopies - 1);
+        state.loans.unshift(loan);
+
+        if (db) {
+          try {
+            await setDoc(doc(db, 'loans', loan.id), loan);
+            await updateDoc(doc(db, 'books', book.id), { availableCopies: book.availableCopies });
+          } catch (err) {}
+        }
+      } else if (req.type === 'return') {
+        const loan = state.loans.find(l => l.id === req.loanId);
+        const returnedAt = formatDateTime(now);
+        if (loan) {
+          loan.status = 'returned';
+          loan.returnedOn = returnedAt;
+        }
+        const book = state.books.find(b => b.id === req.bookId);
+        if (book) {
+          book.availableCopies = Math.min(book.totalCopies, (book.availableCopies || 0) + 1);
+        }
+        if (db) {
+          try {
+            if (loan) await updateDoc(doc(db, 'loans', loan.id), { status: 'returned', returnedOn: returnedAt });
+            if (book) await updateDoc(doc(db, 'books', book.id), { availableCopies: book.availableCopies });
+          } catch (err) {}
+        }
+      }
+
+      const targetUser = state.users[req.userId];
+      if (targetUser) {
+        targetUser.notifications = targetUser.notifications || [];
+        targetUser.notifications.unshift({
+          id: 'n_' + Date.now(),
+          text: `Your ${req.type} request for "${req.bookTitle}" was approved.`,
+          time: formatDateTime(now)
+        });
+        if (db) {
+          try { await updateDoc(doc(db, 'users', targetUser.id), { notifications: targetUser.notifications }); } catch (err) {}
+        }
+      }
+
+      if (db) {
+        try { await updateDoc(doc(db, 'requests', req.id), { status: 'approved' }); } catch (err) {}
+      }
+
+      saveCache();
+      render();
+      showToast(`${req.type.toUpperCase()} approved for ${req.userName}.`, 'success');
+    }
+
+    async function rejectRequest(reqId, reason) {
+      const admin = getUser();
+      if (!admin || admin.role !== 'admin') return;
+      const req = (state.requests || []).find(r => r.id === reqId);
+      if (!req || req.status !== 'pending') return;
+
+      req.status = 'rejected';
+      req.reason = reason;
+
+      const targetUser = state.users[req.userId];
+      if (targetUser) {
+        targetUser.notifications = targetUser.notifications || [];
+        targetUser.notifications.unshift({
+          id: 'n_' + Date.now(),
+          text: `Your ${req.type} request for "${req.bookTitle}" was rejected: ${reason}.`,
+          time: formatDateTime(new Date())
+        });
+        if (db) {
+          try { await updateDoc(doc(db, 'users', targetUser.id), { notifications: targetUser.notifications }); } catch (err) {}
+        }
+      }
+
+      if (db) {
+        try { await updateDoc(doc(db, 'requests', req.id), { status: 'rejected', reason }); } catch (err) {}
+      }
+
+      saveCache();
+      closeModal();
+      render();
+      showToast('Request rejected.', 'info');
+    }
+
+    async function submitComplaint(e) {
+      e.preventDefault();
+      const user = getUser();
+      if (!user) return;
+      const textarea = document.getElementById('complaint-text');
+      const message = (textarea ? textarea.value : '').trim();
+      if (!message) return;
+
+      const now = Date.now();
+      const complaint = {
+        id: 'cmp_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        userId: user.id,
+        userName: user.name,
+        message,
+        createdAt: now
+      };
+
+      state.complaints = [complaint, ...(state.complaints || [])];
+      if (textarea) textarea.value = '';
+      saveCache();
+      render();
+      showToast('Complaint submitted (auto-deletes in 10h).', 'success');
+
+      if (db) {
+        try { await setDoc(doc(db, 'complaints', complaint.id), complaint); } catch (err) {}
+      }
+    }
+
+    function downloadComplaintTxt(complaintId) {
+      const c = (state.complaints || []).find(item => item.id === complaintId);
+      if (!c) return;
+      const content = [
+        'SMART LIBRARY — COMPLAINT RECORD',
+        `ID: ${c.id}`,
+        `Student: ${c.userName} (${c.userId})`,
+        `Created: ${formatDateTime(new Date(c.createdAt || Date.now()))}`,
+        `TTL: 10 hours auto-deletion`,
+        '----------------------------------------',
+        c.message
+      ].join('\n');
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${c.id}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
     async function adjustStock(bookId, delta) {
       const book = state.books.find(b => b.id === bookId);
       if (!book) return;
@@ -1560,6 +2026,8 @@
       handleLogin, handleRegister, handleLogout, dismissRegBanner,
       handleSearch, selectCategory, openFavorites, toggleFavoritesFilter,
       toggleFavorite, issueBook, markReturned, adjustStock,
+      requestBookIssue, requestBookReturn, approveRequest, openRejectModal, rejectRequest,
+      submitComplaint, downloadComplaintTxt,
       openAddBookModal, handleAddBook, confirmRemoveBook, removeBook,
       testOverdueAlert, openToneModal, selectTone, openNotificationsModal,
       closeModal, saveProfile, changePassword, handleAvatarUpload
