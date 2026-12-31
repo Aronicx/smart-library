@@ -43,10 +43,10 @@
       min-height: 100vh;
     }
     .card-shadow {
-      box-shadow: 0 8px 24px -12px rgba(22, 48, 43, 0.14);
+      box-shadow: 0 10px 28px -14px rgba(22, 48, 43, 0.16);
     }
     .logo-glow {
-      box-shadow: 0 10px 25px -10px rgba(16, 38, 34, 0.45);
+      box-shadow: 0 12px 26px -10px rgba(16, 38, 34, 0.45);
     }
     .fade-in {
       animation: fadeIn 0.2s ease-out;
@@ -105,17 +105,13 @@
       books: [...SEED_BOOKS],
       loans: [],
       sessionUserId: null,
-      authMode: 'login', // 'login' | 'register'
-      activeTab: 'catalog', // 'catalog' | 'mybooks' | 'profile'
+      authMode: 'login',
+      activeTab: 'catalog',
       searchQuery: '',
-      myBooksSubTab: 'active', // 'active' | 'history'
+      myBooksSubTab: 'active',
       showAddBookModal: false,
       showPasswordModal: false
     };
-
-    // =========================================================================
-    // HELPERS
-    // =========================================================================
     function escapeHtml(str) {
       return String(str ?? '').replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -174,24 +170,51 @@
       } catch (_) {}
     }
 
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      if (btn) btn.setAttribute('aria-pressed', String(isHidden));
+    }
+
+    function renderPasswordInput(id, placeholder, required = true) {
+      return `
+        <div class="relative">
+          <input id="${id}" type="password" ${required ? 'required' : ''} placeholder="${escapeHtml(placeholder)}"
+            class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-lib-border bg-[#FAFDFC] text-sm text-lib-ink focus:outline-none focus:border-lib-accent focus:bg-white transition" />
+          <button type="button" onclick="togglePasswordVisibility('${id}', this)" aria-pressed="false"
+            aria-label="Toggle password visibility"
+            class="absolute inset-y-0 right-0 px-3 flex items-center text-lib-muted hover:text-lib-ink transition">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      `;
+    }
+
     function renderSyncBadge() {
       const isLive = syncStatus === 'live';
       const dot = isLive ? 'bg-emerald-500' : 'bg-amber-500';
       const label = isLive ? 'Live Sync' : (syncStatus === 'connecting' ? 'Connecting' : 'Offline');
       return `
-        <span class="inline-flex items-center gap-1.5 bg-white/90 border border-lib-border rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-lib-muted">
+        <span class="inline-flex items-center gap-1.5 bg-white border border-lib-border rounded-full px-3 py-1 text-[11px] font-semibold text-lib-muted shadow-sm">
           <span class="w-1.5 h-1.5 rounded-full ${dot}"></span>${label}
         </span>
       `;
     }
 
-    function renderLogo(size = 72) {
+    function renderLogo(size = 76) {
       return `
         <div class="rounded-full bg-[#102622] border-2 border-[#D4A843] logo-glow flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;">
           <svg viewBox="0 0 64 64" fill="none" style="width:${Math.round(size * 0.62)}px;height:${Math.round(size * 0.62)}px;">
             <circle cx="32" cy="32" r="26" stroke="#E5C068" stroke-width="1.5" stroke-opacity="0.7"/>
             <path d="M32 21C27.5 17.5 21 17 16 19.5V43.5C21 41 27.5 41.5 32 45C36.5 41.5 43 41 48 43.5V19.5C43 17 36.5 17.5 32 21Z" stroke="#E5C068" stroke-width="2.2" stroke-linejoin="round"/>
             <path d="M32 21V45" stroke="#E5C068" stroke-width="2.2"/>
+            <path d="M20 25.5C23 24.5 26 24.8 28.5 26" stroke="#E5C068" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M44 25.5C41 24.5 38 24.8 35.5 26" stroke="#E5C068" stroke-width="1.6" stroke-linecap="round"/>
           </svg>
         </div>
       `;
@@ -213,64 +236,65 @@
         <div class="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl px-4 py-3 mb-4 flex items-center gap-3 fade-in card-shadow">
           <div class="w-6 h-6 rounded-full bg-[#D97706] text-white flex items-center justify-center text-xs font-extrabold shrink-0">i</div>
           <div class="text-xs sm:text-[13px] text-[#78350F] leading-snug flex-1">
-            Registered! ID: <span class="font-semibold text-[#451A03]">${escapeHtml(user.id)}</span> | Password: <span class="font-semibold text-[#451A03]">${escapeHtml(user.password)}</span>
+            Registered! Login ID: <span class="font-semibold text-[#451A03]">${escapeHtml(user.id)}</span> | Password: <span class="font-semibold text-[#451A03]">${escapeHtml(user.password)}</span>
           </div>
           <button onclick="dismissRegBanner()" class="text-[#92400E] hover:text-[#451A03] p-1 shrink-0" aria-label="Dismiss">✕</button>
         </div>
       `;
     }
 
-    // =========================================================================
-    // AUTH SCREENS
-    // =========================================================================
     function renderAuth() {
       const isLogin = state.authMode === 'login';
       return `
         <div class="flex-1 flex items-center justify-center px-4 py-10">
           <div class="w-full max-w-md bg-white border border-lib-border rounded-3xl p-6 sm:p-8 card-shadow fade-in">
             <div class="flex flex-col items-center text-center mb-6">
-              ${renderLogo(74)}
+              ${renderLogo(76)}
               <h1 class="font-serif text-2xl font-black text-lib-ink mt-4">Smart Library</h1>
               <p class="text-xs text-lib-muted mt-1">Campus Book Catalog & Borrowing</p>
-              <div class="mt-2">${renderSyncBadge()}</div>
+              <div class="mt-2.5">${renderSyncBadge()}</div>
             </div>
 
-            <div class="grid grid-cols-2 bg-[#F4F7F5] p-1 rounded-xl border border-lib-border mb-5">
-              <button onclick="setAuthMode('login')" class="py-2 rounded-lg text-xs font-bold transition ${isLogin ? 'bg-white text-lib-ink shadow-sm' : 'text-lib-muted'}">Login</button>
-              <button onclick="setAuthMode('register')" class="py-2 rounded-lg text-xs font-bold transition ${!isLogin ? 'bg-white text-lib-ink shadow-sm' : 'text-lib-muted'}">Register</button>
+            <div class="grid grid-cols-2 bg-[#F4F7F5] p-1 rounded-2xl border border-lib-border mb-5">
+              <button onclick="setAuthMode('login')" class="py-2 rounded-xl text-xs font-bold transition ${isLogin ? 'bg-white text-lib-ink shadow-sm' : 'text-lib-muted hover:text-lib-ink'}">Login</button>
+              <button onclick="setAuthMode('register')" class="py-2 rounded-xl text-xs font-bold transition ${!isLogin ? 'bg-white text-lib-ink shadow-sm' : 'text-lib-muted hover:text-lib-ink'}">Register</button>
             </div>
 
             ${isLogin ? `
-              <form onsubmit="handleLogin(event)" class="space-y-3.5">
+              <form onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
-                  <label class="block text-xs font-semibold text-lib-muted mb-1">Student / Admin ID</label>
-                  <input id="login-id" type="text" required placeholder="e.g. STU01 or ADMIN01" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm focus:outline-none focus:border-lib-accent" />
+                  <label class="block text-xs font-semibold text-lib-muted mb-1.5">Student / Admin ID</label>
+                  <input id="login-id" type="text" required placeholder="e.g. STU01 or ADMIN01"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border bg-[#FAFDFC] text-sm text-lib-ink focus:outline-none focus:border-lib-accent focus:bg-white transition" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-lib-muted mb-1">Password</label>
-                  <input id="login-pass" type="password" required placeholder="Enter password" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm focus:outline-none focus:border-lib-accent" />
+                  <label class="block text-xs font-semibold text-lib-muted mb-1.5">Password</label>
+                  ${renderPasswordInput('login-pass', 'Enter password')}
                 </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-lib-accent hover:bg-lib-accentDark text-white font-bold text-sm transition">Sign In</button>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-lib-accent hover:bg-lib-accentDark text-white font-bold text-sm shadow-sm transition">Sign In</button>
               </form>
             ` : `
               <form onsubmit="handleRegister(event)" class="space-y-3.5">
                 <div>
-                  <label class="block text-xs font-semibold text-lib-muted mb-1">Full Name</label>
-                  <input id="reg-name" type="text" required placeholder="Your name" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm focus:outline-none focus:border-lib-accent" />
+                  <label class="block text-xs font-semibold text-lib-muted mb-1.5">Full Name</label>
+                  <input id="reg-name" type="text" required placeholder="Your name"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border bg-[#FAFDFC] text-sm text-lib-ink focus:outline-none focus:border-lib-accent focus:bg-white transition" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-lib-muted mb-1">Student ID</label>
-                  <input id="reg-id" type="text" required placeholder="e.g. STU102" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm focus:outline-none focus:border-lib-accent" />
+                  <label class="block text-xs font-semibold text-lib-muted mb-1.5">Student ID</label>
+                  <input id="reg-id" type="text" required placeholder="e.g. STU102"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border bg-[#FAFDFC] text-sm text-lib-ink focus:outline-none focus:border-lib-accent focus:bg-white transition" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-lib-muted mb-1">Mobile Number (Optional)</label>
-                  <input id="reg-phone" type="tel" placeholder="Optional" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm focus:outline-none focus:border-lib-accent" />
+                  <label class="block text-xs font-semibold text-lib-muted mb-1.5">Mobile Number (Optional)</label>
+                  <input id="reg-phone" type="tel" placeholder="Optional"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border bg-[#FAFDFC] text-sm text-lib-ink focus:outline-none focus:border-lib-accent focus:bg-white transition" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-lib-muted mb-1">Password</label>
-                  <input id="reg-pass" type="password" required placeholder="Any password" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm focus:outline-none focus:border-lib-accent" />
+                  <label class="block text-xs font-semibold text-lib-muted mb-1.5">Password</label>
+                  ${renderPasswordInput('reg-pass', 'Choose any password')}
                 </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-lib-accent hover:bg-lib-accentDark text-white font-bold text-sm transition">Create Account</button>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-lib-accent hover:bg-lib-accentDark text-white font-bold text-sm shadow-sm transition">Create Account</button>
               </form>
             `}
           </div>
@@ -278,9 +302,6 @@
       `;
     }
 
-    // =========================================================================
-    // TABS
-    // =========================================================================
     function renderCatalogTab(user) {
       const isAdmin = user.role === 'admin';
       const q = state.searchQuery.trim().toLowerCase();
@@ -294,8 +315,10 @@
       return `
         <div class="space-y-4 fade-in">
           <div class="flex items-center gap-2.5">
-            <input type="text" value="${escapeHtml(state.searchQuery)}" oninput="setSearchQuery(this.value)" placeholder="Search title, author, or subject..." class="flex-1 bg-white border border-lib-border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:border-lib-accent card-shadow" />
-            ${isAdmin ? `<button onclick="toggleAddBookModal(true)" class="px-4 py-2.5 rounded-2xl bg-lib-accent hover:bg-lib-accentDark text-white text-xs font-bold shrink-0 card-shadow">+ Add Book</button>` : ''}
+            <input type="text" value="${escapeHtml(state.searchQuery)}" oninput="setSearchQuery(this.value)"
+              placeholder="Search title, author, or subject..."
+              class="flex-1 bg-white border border-lib-border rounded-2xl px-4 py-2.5 text-sm focus:outline-none focus:border-lib-accent card-shadow" />
+            ${isAdmin ? `<button onclick="toggleAddBookModal(true)" class="px-4 py-2.5 rounded-2xl bg-lib-accent hover:bg-lib-accentDark text-white text-xs font-bold shrink-0 card-shadow transition">+ Add Book</button>` : ''}
           </div>
 
           <div class="space-y-3">
@@ -306,22 +329,22 @@
               const total = Number(book.total ?? avail);
               const hasActiveLoan = state.loans.some(l => l.userId === user.id && l.bookId === book.id && l.status === 'Issued');
               return `
-                <div class="bg-white border border-lib-border/70 rounded-2xl p-4 card-shadow flex items-center justify-between gap-3">
+                <div class="bg-white border border-lib-border/80 rounded-2xl p-4 card-shadow flex items-center justify-between gap-3">
                   <div class="min-w-0">
-                    <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-lib-accent bg-teal-50 px-2 py-0.5 rounded-full">${escapeHtml(book.category || 'General')}</span>
-                    <h3 class="font-serif font-bold text-base text-lib-ink mt-1 truncate">${escapeHtml(book.title)}</h3>
-                    <p class="text-xs text-lib-muted">${escapeHtml(book.author)} • ${avail}/${total} available</p>
+                    <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-lib-accent bg-teal-50 border border-teal-100 px-2.5 py-0.5 rounded-full">${escapeHtml(book.category || 'General')}</span>
+                    <h3 class="font-serif font-bold text-base text-lib-ink mt-1.5 truncate">${escapeHtml(book.title)}</h3>
+                    <p class="text-xs text-lib-muted mt-0.5">${escapeHtml(book.author)} • <span class="font-semibold text-lib-ink">${avail}</span>/${total} available</p>
                   </div>
                   ${!isAdmin ? `
                     <button
                       onclick="issueBook('${escapeHtml(book.id)}')"
                       ${avail <= 0 || hasActiveLoan ? 'disabled' : ''}
-                      class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                      class="shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition ${
                         hasActiveLoan
-                          ? 'bg-slate-100 text-slate-500 cursor-not-allowed'
+                          ? 'bg-teal-50 text-lib-accent border border-teal-200 cursor-not-allowed'
                           : avail <= 0
                             ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                            : 'bg-lib-accent hover:bg-lib-accentDark text-white'
+                            : 'bg-lib-accent hover:bg-lib-accentDark text-white shadow-sm'
                       }">
                       ${hasActiveLoan ? 'Issued' : (avail <= 0 ? 'Out' : 'Issue')}
                     </button>
@@ -344,8 +367,8 @@
       return `
         <div class="space-y-4 fade-in">
           <div class="grid grid-cols-2 bg-white p-1 rounded-2xl border border-lib-border card-shadow">
-            <button onclick="setMyBooksSubTab('active')" class="py-2 rounded-xl text-xs font-bold ${state.myBooksSubTab === 'active' ? 'bg-lib-accent text-white' : 'text-lib-muted'}">Active (${activeLoans.length})</button>
-            <button onclick="setMyBooksSubTab('history')" class="py-2 rounded-xl text-xs font-bold ${state.myBooksSubTab === 'history' ? 'bg-lib-accent text-white' : 'text-lib-muted'}">History (${historyLoans.length})</button>
+            <button onclick="setMyBooksSubTab('active')" class="py-2 rounded-xl text-xs font-bold transition ${state.myBooksSubTab === 'active' ? 'bg-lib-accent text-white shadow-sm' : 'text-lib-muted'}">Active (${activeLoans.length})</button>
+            <button onclick="setMyBooksSubTab('history')" class="py-2 rounded-xl text-xs font-bold transition ${state.myBooksSubTab === 'history' ? 'bg-lib-accent text-white shadow-sm' : 'text-lib-muted'}">History (${historyLoans.length})</button>
           </div>
 
           <div class="space-y-3">
@@ -354,7 +377,7 @@
                 ${state.myBooksSubTab === 'active' ? 'No active borrowed books.' : 'No returned books in history yet.'}
               </div>
             ` : list.map(item => `
-              <div class="bg-white border border-lib-border/70 rounded-2xl p-4 card-shadow">
+              <div class="bg-white border border-lib-border/80 rounded-2xl p-4 card-shadow">
                 <div class="flex items-start justify-between gap-3">
                   <div>
                     <h3 class="font-bold text-base text-lib-ink leading-snug">${escapeHtml(item.bookTitle)}</h3>
@@ -363,7 +386,7 @@
                   </div>
                   <div class="flex flex-col items-end gap-2 shrink-0">
                     <span class="text-[11px] font-bold text-white px-3 py-1 rounded-full ${item.status === 'Issued' ? 'bg-status-active' : 'bg-status-returned'}">${escapeHtml(item.status)}</span>
-                    ${item.status === 'Issued' ? `<button onclick="returnBook('${escapeHtml(item.id)}')" class="text-xs font-bold text-lib-accent hover:underline">Return</button>` : ''}
+                    ${item.status === 'Issued' ? `<button onclick="returnBook('${escapeHtml(item.id)}')" class="text-xs font-bold text-lib-accent hover:underline">Return Book</button>` : ''}
                   </div>
                 </div>
               </div>
@@ -386,11 +409,11 @@
             ${user.phone ? `<p class="text-xs text-lib-muted mt-0.5">Phone: ${escapeHtml(user.phone)}</p>` : ''}
 
             <div class="grid grid-cols-2 gap-3 w-full mt-5">
-              <div class="bg-[#F4F7F5] rounded-2xl p-3 border border-lib-border">
+              <div class="bg-[#F4F7F5] rounded-2xl p-3.5 border border-lib-border">
                 <div class="text-xl font-extrabold text-lib-ink">${myActive}</div>
                 <div class="text-[11px] text-lib-muted font-medium">Active Loans</div>
               </div>
-              <div class="bg-[#F4F7F5] rounded-2xl p-3 border border-lib-border">
+              <div class="bg-[#F4F7F5] rounded-2xl p-3.5 border border-lib-border">
                 <div class="text-xl font-extrabold text-lib-ink">${myReturned}</div>
                 <div class="text-[11px] text-lib-muted font-medium">Returned</div>
               </div>
@@ -398,8 +421,8 @@
           </div>
 
           <div class="bg-white border border-lib-border rounded-2xl p-4 card-shadow space-y-2.5">
-            <button onclick="togglePasswordModal(true)" class="w-full py-2.5 px-4 rounded-xl border border-lib-border text-sm font-semibold text-lib-ink hover:bg-[#F4F7F5] text-left">Change Password</button>
-            <button onclick="logout()" class="w-full py-2.5 px-4 rounded-xl bg-red-50 text-red-700 text-sm font-bold hover:bg-red-100 text-left">Sign Out</button>
+            <button onclick="togglePasswordModal(true)" class="w-full py-2.5 px-4 rounded-xl border border-lib-border text-sm font-semibold text-lib-ink hover:bg-[#F4F7F5] text-left transition">Change Password</button>
+            <button onclick="logout()" class="w-full py-2.5 px-4 rounded-xl bg-red-50 text-red-700 text-sm font-bold hover:bg-red-100 text-left transition">Sign Out</button>
           </div>
         </div>
       `;
@@ -409,8 +432,8 @@
       let html = '';
       if (state.showAddBookModal) {
         html += `
-          <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-            <form onsubmit="handleAddBook(event)" class="bg-white rounded-3xl p-6 w-full max-w-md space-y-3 card-shadow fade-in">
+          <div class="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+            <form onsubmit="handleAddBook(event)" class="bg-white border border-lib-border rounded-3xl p-6 w-full max-w-md space-y-3 card-shadow fade-in">
               <h3 class="font-serif text-lg font-bold text-lib-ink">Add New Book</h3>
               <input id="book-title" type="text" required placeholder="Book Title" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm" />
               <input id="book-author" type="text" required placeholder="Author" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm" />
@@ -426,11 +449,11 @@
       }
       if (state.showPasswordModal) {
         html += `
-          <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-            <form onsubmit="handleChangePassword(event)" class="bg-white rounded-3xl p-6 w-full max-w-md space-y-3 card-shadow fade-in">
+          <div class="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+            <form onsubmit="handleChangePassword(event)" class="bg-white border border-lib-border rounded-3xl p-6 w-full max-w-md space-y-3.5 card-shadow fade-in">
               <h3 class="font-serif text-lg font-bold text-lib-ink">Change Password</h3>
-              <input id="new-pass" type="password" required placeholder="New password" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm" />
-              <div class="flex gap-2 pt-2">
+              ${renderPasswordInput('new-pass', 'Enter new password')}
+              <div class="flex gap-2 pt-1">
                 <button type="button" onclick="togglePasswordModal(false)" class="flex-1 py-2.5 rounded-xl border border-lib-border text-sm font-semibold">Cancel</button>
                 <button type="submit" class="flex-1 py-2.5 rounded-xl bg-lib-accent text-white text-sm font-bold">Update</button>
               </div>
@@ -440,10 +463,6 @@
       }
       return html;
     }
-
-    // =========================================================================
-    // MAIN RENDER & ACTIONS
-    // =========================================================================
     function render() {
       const app = document.getElementById('app');
       const user = getUser();
@@ -458,10 +477,10 @@
         renderProfileTab(user);
 
       app.innerHTML = `
-        <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-lib-border">
+        <header class="sticky top-0 z-30 bg-white/92 backdrop-blur border-b border-lib-border">
           <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-              ${renderLogo(38)}
+              ${renderLogo(40)}
               <div>
                 <div class="font-serif font-bold text-sm text-lib-ink leading-tight">Smart Library</div>
                 <div class="text-[11px] text-lib-muted">${escapeHtml(user.name)}</div>
@@ -476,11 +495,11 @@
           ${bodyContent}
         </main>
 
-        <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-lib-border">
+        <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-lib-border">
           <div class="max-w-3xl mx-auto grid grid-cols-3">
-            <button onclick="setTab('catalog')" class="py-3 text-xs font-bold ${state.activeTab === 'catalog' ? 'text-lib-accent border-t-2 border-lib-accent' : 'text-lib-muted'}">Catalog</button>
-            <button onclick="setTab('mybooks')" class="py-3 text-xs font-bold ${state.activeTab === 'mybooks' ? 'text-lib-accent border-t-2 border-lib-accent' : 'text-lib-muted'}">My Books</button>
-            <button onclick="setTab('profile')" class="py-3 text-xs font-bold ${state.activeTab === 'profile' ? 'text-lib-accent border-t-2 border-lib-accent' : 'text-lib-muted'}">Profile</button>
+            <button onclick="setTab('catalog')" class="py-3 text-xs font-bold transition ${state.activeTab === 'catalog' ? 'text-lib-accent border-t-2 border-lib-accent' : 'text-lib-muted'}">Catalog</button>
+            <button onclick="setTab('mybooks')" class="py-3 text-xs font-bold transition ${state.activeTab === 'mybooks' ? 'text-lib-accent border-t-2 border-lib-accent' : 'text-lib-muted'}">My Books</button>
+            <button onclick="setTab('profile')" class="py-3 text-xs font-bold transition ${state.activeTab === 'profile' ? 'text-lib-accent border-t-2 border-lib-accent' : 'text-lib-muted'}">Profile</button>
           </div>
         </nav>
         ${renderModals()}
@@ -638,14 +657,11 @@
 
     Object.assign(window, {
       setAuthMode, setTab, setSearchQuery, setMyBooksSubTab,
-      toggleAddBookModal, togglePasswordModal, dismissRegBanner,
+      toggleAddBookModal, togglePasswordModal, togglePasswordVisibility, dismissRegBanner,
       handleLogin, handleRegister, logout,
       issueBook, returnBook, handleAddBook, handleChangePassword
     });
 
-    // =========================================================================
-    // INIT & FIRESTORE SYNC
-    // =========================================================================
     loadCache();
     try {
       const savedSession = localStorage.getItem(SESSION_KEY);
