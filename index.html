@@ -1,3 +1,9 @@
+<style>
+  .qa-browse { background: linear-gradient(135deg, #BEECE7 0%, #86D5CE 100%); color: #162925; }
+  .qa-loans  { background: linear-gradient(135deg, #4BA3B5 0%, #1F7E94 100%); color: #FFFFFF; }
+  .qa-profile{ background: linear-gradient(135deg, #F6B288 0%, #EC7B64 100%); color: #FFFFFF; }
+  .qa-alerts { background: linear-gradient(135deg, #A4E7C8 0%, #57CF97 100%); color: #162925; }
+</style>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -710,63 +716,62 @@
             </div>
           </div>
 
-          <h3 class="text-white text-lg font-bold mb-3">${isAdmin ? 'Library Overview (All Loans)' : 'My Library Activity'}</h3>
+          <h3 class="text-[#162925] text-lg font-bold mb-3">${isAdmin ? 'Library Overview (All Loans)' : 'My Library Activity'}</h3>
           <div class="grid grid-cols-3 gap-3 mb-6">
-            <div class="bg-plum-card border border-plum-border/50 rounded-2xl p-4 text-center">
-              <div class="text-gold text-2xl font-extrabold">${issuedCount}</div>
-              <div class="text-[#C9B5BC] text-xs mt-1">Issued</div>
+            <div class="bg-[#FDF7E7] border border-[#EED79A] rounded-2xl p-4 text-center">
+              <div class="text-[#C98A1E] text-2xl font-extrabold">${issuedCount}</div>
+              <div class="text-[#7A6438] text-xs mt-1">Issued</div>
             </div>
-            <div class="bg-plum-card border border-plum-border/50 rounded-2xl p-4 text-center">
-              <div class="text-gold text-2xl font-extrabold">${returnedCount}</div>
-              <div class="text-[#C9B5BC] text-xs mt-1">Returned</div>
+            <div class="bg-[#EEF8F5] border border-[#B7DFD4] rounded-2xl p-4 text-center">
+              <div class="text-[#1D9A78] text-2xl font-extrabold">${returnedCount}</div>
+              <div class="text-[#3A6D60] text-xs mt-1">Returned</div>
             </div>
-            <div class="bg-plum-card border border-plum-border/50 rounded-2xl p-4 text-center">
-              <div class="text-gold text-2xl font-extrabold">${overdueCount}</div>
-              <div class="text-[#C9B5BC] text-xs mt-1">Overdue</div>
+            <div class="bg-[#FDF0EF] border border-[#ECC2BE] rounded-2xl p-4 text-center">
+              <div class="text-[#D45A52] text-2xl font-extrabold">${overdueCount}</div>
+              <div class="text-[#7E433F] text-xs mt-1">Overdue</div>
             </div>
           </div>
 
-          <h3 class="text-white text-lg font-bold mb-3">Quick Actions</h3>
+          <h3 class="text-[#162925] text-lg font-bold mb-3">Quick Actions</h3>
           <div class="grid grid-cols-2 gap-3 mb-6">
-            <button onclick="switchTab('catalog')" class="bg-plum-card hover:bg-plum-hover border border-plum-border/50 rounded-2xl p-4 text-left transition">
-              <div class="text-gold mb-2">
+            <button onclick="switchTab('catalog')" class="qa-browse rounded-2xl p-4 text-left transition shadow-sm">
+              <div class="mb-2">
                 <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor"><path d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
               </div>
-              <div class="text-white font-semibold text-sm">Browse Books</div>
+              <div class="font-semibold text-sm">Browse Books</div>
             </button>
-            <button onclick="switchTab('mybooks')" class="bg-plum-card hover:bg-plum-hover border border-plum-border/50 rounded-2xl p-4 text-left transition">
-              <div class="text-gold mb-2">
+            <button onclick="switchTab('mybooks')" class="qa-loans rounded-2xl p-4 text-left transition shadow-sm">
+              <div class="mb-2">
                 <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor"><path d="M4 6H2v14a2 2 0 0 0 2 2h14v-2H4V6zm16-4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
               </div>
-              <div class="text-white font-semibold text-sm">${isAdmin ? 'All Loans' : 'My Books'}</div>
+              <div class="font-semibold text-sm">${isAdmin ? 'All Loans' : 'My Books'}</div>
             </button>
-            <button onclick="switchTab('profile')" class="bg-plum-card hover:bg-plum-hover border border-plum-border/50 rounded-2xl p-4 text-left transition">
-              <div class="text-gold mb-2">
+            <button onclick="switchTab('profile')" class="qa-profile rounded-2xl p-4 text-left transition shadow-sm">
+              <div class="mb-2">
                 <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5.33 0-8 2.67-8 4v2h16v-2c0-1.33-2.67-4-8-4z"/></svg>
               </div>
-              <div class="text-white font-semibold text-sm">My Profile</div>
+              <div class="font-semibold text-sm">My Profile</div>
             </button>
-            <button onclick="openNotificationsModal()" class="bg-plum-card hover:bg-plum-hover border border-plum-border/50 rounded-2xl p-4 text-left transition">
-              <div class="text-gold mb-2">
+            <button onclick="openNotificationsModal()" class="qa-alerts rounded-2xl p-4 text-left transition shadow-sm">
+              <div class="mb-2">
                 <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
               </div>
-              <div class="text-white font-semibold text-sm">Notifications</div>
+              <div class="font-semibold text-sm">Notifications</div>
             </button>
           </div>
-
           ${isAdmin ? `
-            <h3 class="text-white text-lg font-bold mb-3">Live Issued Logs</h3>
+            <h3 class="text-[#162925] text-lg font-bold mb-3">Live Issued Logs</h3>
             <div class="space-y-2.5">
               ${state.loans.slice(0, 6).length === 0 ? `
-                <div class="bg-plum-card border border-plum-border/50 rounded-2xl p-4 text-center text-[#C9B5BC] text-xs">
+                <div class="bg-white border border-[#D6E4DD] rounded-2xl p-4 text-center text-[#556B64] text-xs">
                   No loan activity recorded yet.
                 </div>
               ` : state.loans.slice(0, 6).map(l => `
-                <div class="bg-plum-card border border-plum-border/50 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                <div class="bg-white border border-[#D6E4DD] rounded-2xl p-3.5 flex items-center justify-between gap-2 shadow-sm">
                   <div class="min-w-0">
-                    <div class="text-white font-semibold text-sm truncate">${escapeHtml(l.bookTitle)}</div>
-                    <div class="text-[#C9B5BC] text-xs mt-0.5">${escapeHtml(l.userName)} (${escapeHtml(l.userId)})</div>
-                    <div class="text-[#A98F98] text-[11px] mt-0.5">${l.status === 'returned' ? 'Returned: ' + escapeHtml(l.returnedOn) : 'Issued: ' + escapeHtml(l.issuedOn)}</div>
+                    <div class="text-[#162925] font-semibold text-sm truncate">${escapeHtml(l.bookTitle)}</div>
+                    <div class="text-[#556B64] text-xs mt-0.5">${escapeHtml(l.userName)} (${escapeHtml(l.userId)})</div>
+                    <div class="text-[#6F827B] text-[11px] mt-0.5">${l.status === 'returned' ? 'Returned: ' + escapeHtml(l.returnedOn) : 'Issued: ' + escapeHtml(l.issuedOn)}</div>
                   </div>
                   <span class="shrink-0 text-[10px] font-bold text-white px-2.5 py-1 rounded-full ${l.status === 'returned' ? 'bg-status-active' : l.status === 'overdue' ? 'bg-status-overdue' : 'bg-status-due'}">
                     ${l.status === 'returned' ? 'Returned' : l.status === 'overdue' ? 'Overdue' : 'Issued'}
@@ -778,7 +783,6 @@
         </div>
       `;
     }
-
     function renderCatalogTab(user) {
       const isAdmin = user.role === 'admin';
       const q = state.searchQuery.trim().toLowerCase();
