@@ -571,7 +571,6 @@
         </div>
       `;
     }
-
     function renderAvatar(user, size = 84) {
       const inner = user.avatar
         ? `<img src="${user.avatar}" alt="${escapeHtml(user.name)}" class="w-full h-full object-cover rounded-full" />`
@@ -581,12 +580,13 @@
           <div class="rounded-full bg-gradient-to-br from-[#0F766E] to-[#14B8A6] border-2 border-[#E5C068] flex items-center justify-center overflow-hidden shadow-md" style="width:${size}px;height:${size}px;">
             ${inner}
           </div>
-          <label class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#EAB308] text-[#16302B] flex items-center justify-center cursor-pointer shadow-md border-2 border-white hover:bg-[#FACC15] transition" title="Upload profile photo">
+          <button type="button" onclick="showToast('Profile photo upload feature is yet to come.', 'info')"
+            class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#EAB308] text-[#16302B] flex items-center justify-center cursor-pointer shadow-md border-2 border-white hover:bg-[#FACC15] transition"
+            title="Profile photo upload (coming soon)">
             <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor">
               <path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>
             </svg>
-            <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
-          </label>
+          </button>
         </div>
       `;
     }
