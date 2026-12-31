@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Library — Khalsa College</title>
+  <title>Smart Library</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,14 +18,14 @@
           },
           colors: {
             lib: {
-              bg: '#EDF5F1',
+              bg: '#EFF6F3',
               surface: '#FFFFFF',
-              ink: '#16302B',
-              muted: '#64746E',
-              border: '#DCE6E1',
-              accent: '#0F766E',
-              accentDark: '#115E59',
-              gold: '#D4A843',
+              ink: '#0F2A26',
+              muted: '#5D706A',
+              border: '#DCE7E2',
+              accent: '#0B7A72',
+              accentDark: '#095E58',
+              gold: '#C98A1E',
             }
           }
         }
@@ -34,79 +34,36 @@
   </script>
   <style>
     :root {
-      --lib-ink: #16302B;
-      --lib-muted: #64746E;
-      --lib-border: #DCE6E1;
-      --lib-accent: #0F766E;
-      --lib-gold: #D4A843;
+      --lib-bg: #EFF6F3;
+      --lib-surface: #FFFFFF;
+      --lib-ink: #0F2A26;
+      --lib-muted: #5D706A;
+      --lib-border: #DCE7E2;
+      --lib-accent: #0B7A72;
+      --lib-accent-dark: #095E58;
     }
-
     body {
-      background:
-        radial-gradient(circle at 50% 0%, #E7F3EE 0%, #F4F7F5 55%, #E3ECE7 100%);
+      background: linear-gradient(180deg, #F3F9F6 0%, #EAF3EF 100%);
       color: var(--lib-ink);
       min-height: 100vh;
     }
-
-    .hero-card {
-      background: linear-gradient(180deg, #FBFDFC 0%, #F3F7F5 100%);
-      box-shadow: 0 14px 34px -18px rgba(22, 48, 43, 0.22);
+    .soft-card {
+      background: var(--lib-surface);
+      box-shadow: 0 8px 24px -14px rgba(15, 42, 38, 0.22);
     }
-
-    .stat-issued {
-      background: linear-gradient(180deg, #FFFDF7 0%, #FDF4DC 100%);
-      border-color: #E7C97B;
-    }
-
-    .stat-returned {
-      background: linear-gradient(180deg, #F6FCFA 0%, #E3F4EE 100%);
-      border-color: #93D1C3;
-    }
-
-    .stat-overdue {
-      background: linear-gradient(180deg, #FFF8F7 0%, #FDE8E6 100%);
-      border-color: #E9B4B0;
-    }
-
-    .action-browse {
-      background: linear-gradient(135deg, #B5ECE5 0%, #6CC7C2 100%);
-    }
-
-    .action-mybooks {
-      background: linear-gradient(135deg, #43A7B8 0%, #1F7A94 100%);
-    }
-
-    .action-profile {
-      background: linear-gradient(135deg, #F7B482 0%, #E67E66 100%);
-    }
-
-    .action-alerts {
-      background: linear-gradient(135deg, #86DFC4 0%, #48B598 100%);
-    }
-
-    .tile-shadow {
-      box-shadow: 0 10px 22px -12px rgba(22, 48, 43, 0.28);
-    }
-
-    .logo-ring {
-      box-shadow: 0 0 0 3px rgba(212, 168, 67, 0.24), 0 8px 18px -8px rgba(16, 38, 34, 0.45);
-    }
-
-    .fade-in {
-      animation: fadeIn 0.2s ease-out both;
-    }
-
+    .tile-browse { background: linear-gradient(135deg, #B8F5EC 0%, #6AD7CE 100%); }
+    .tile-loans  { background: linear-gradient(135deg, #2D8E9E 0%, #0C6B7A 100%); }
+    .tile-profile{ background: linear-gradient(135deg, #F8C496 0%, #EE7F69 100%); }
+    .tile-alerts { background: linear-gradient(135deg, #98ECC7 0%, #56CF8E 100%); }
+    .tile-shadow { box-shadow: 0 10px 22px -12px rgba(15, 42, 38, 0.34); }
+    .fade-in { animation: fadeIn 0.18s ease-out both; }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    .toast-enter {
-      animation: toastIn 0.2s ease-out both;
-    }
-
+    .toast-in { animation: toastIn 0.18s ease-out both; }
     @keyframes toastIn {
-      from { opacity: 0; transform: translateY(-10px); }
+      from { opacity: 0; transform: translateY(-8px); }
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
@@ -118,7 +75,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import {
-      getFirestore, collection, doc, setDoc, updateDoc, onSnapshot, getDocs
+      getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot, getDocs
     } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
     const firebaseConfig = {
@@ -130,19 +87,37 @@
       appId: '1:000000000000:web:000000000000'
     };
 
-    const CACHE_KEY = 'smart_library_cache_v1';
-    const SESSION_KEY = 'smart_library_session_v1';
-    const COLLEGE_NAME = 'Khalsa College';
+    const CACHE_KEY = 'smart_library_cache_v2';
+    const SESSION_KEY = 'smart_library_session_v2';
+    const LOAN_DAYS = 7;
 
     const SEED_USERS = [
-      { id: 'ADMIN01', name: 'Library Admin', role: 'admin', password: 'admin123', phone: '', college: COLLEGE_NAME }
+      {
+        id: 'ADMIN01',
+        rollNo: 'ADMIN',
+        name: 'Library Admin',
+        role: 'admin',
+        password: 'admin123',
+        college: 'Smart Library Central',
+        phone: '9000000001',
+        tone: 'Default Notification Tone'
+      }
     ];
 
     const SEED_BOOKS = [
-      { id: 'B101', title: 'Introduction to Algorithms', author: 'Cormen et al.', category: 'Computer Science', total: 4, available: 4 },
-      { id: 'B102', title: 'Clean Code', author: 'Robert C. Martin', category: 'Software Engineering', total: 3, available: 3 },
-      { id: 'B103', title: 'Database System Concepts', author: 'Silberschatz', category: 'Databases', total: 5, available: 5 },
-      { id: 'B104', title: 'Operating System Concepts', author: 'Abraham Silberschatz', category: 'Systems', total: 3, available: 3 }
+      { id: 'B1', title: '1984', author: 'George Orwell', category: 'Fiction', rating: 4.8, total: 4, available: 2, badge: '1', color: '#7F1D1D' },
+      { id: 'B2', title: 'A Brief History of Time', author: 'Stephen Hawking', category: 'Science', rating: 4.7, total: 3, available: 2, badge: 'AB', color: '#4B4316' },
+      { id: 'B3', title: 'Astrophysics for People in a Hurry', author: 'Neil deGrasse Tyson', category: 'Science', rating: 4.7, total: 3, available: 2, badge: 'AF', color: '#1E3A8A' },
+      { id: 'B4', title: 'Atomic Habits', author: 'James Clear', category: 'Business', rating: 4.9, total: 5, available: 4, badge: 'AH', color: '#0F766E' },
+      { id: 'B5', title: 'Clean Code', author: 'Robert C. Martin', category: 'Programming', rating: 4.8, total: 3, available: 3, badge: 'CC', color: '#164E63' },
+      { id: 'B6', title: 'Sapiens', author: 'Yuval Noah Harari', category: 'History', rating: 4.6, total: 4, available: 4, badge: 'SP', color: '#5C3A21' }
+    ];
+
+    const TONE_OPTIONS = [
+      'Default Notification Tone',
+      'Soft Chime',
+      'Library Bell',
+      'Gentle Pulse'
     ];
 
     let db = null;
@@ -159,53 +134,61 @@
       activeTab: 'home', // 'home' | 'catalog' | 'mybooks' | 'profile'
       searchQuery: '',
       selectedCategory: 'All',
-      myBooksSubTab: 'active',
+      myBooksSubTab: 'issued', // 'issued' | 'history'
       showAddBookModal: false,
-      showPasswordModal: false,
-      showAlertsModal: false
+      showToneModal: false,
+      forceOverdueDemo: false
     };
 
-    // =========================================================================
-    // HELPERS, CACHE & PASSWORD EYE TOGGLE
-    // =========================================================================
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({
+    function escapeHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
     }
 
     function getInitials(name) {
-      const cleaned = String(name || 'U').trim();
-      if (!cleaned) return 'U';
-      const parts = cleaned.split(/\s+/);
+      const parts = String(name || 'LA').trim().split(/\s+/).filter(Boolean);
       if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-      return cleaned.slice(0, 2).toUpperCase();
+      return (parts[0] || 'LA').slice(0, 2).toUpperCase();
     }
 
-    function formatDate(d) {
+    function formatDateStamp(d) {
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      let h = d.getHours();
+      const min = String(d.getMinutes()).padStart(2, '0');
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()} (${String(h).padStart(2, '0')}:${min} ${ampm})`;
+    }
+
+    function formatShortDate(d) {
       const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
     }
 
-    function isLoanOverdue(loan) {
-      if (!loan || loan.status !== 'Issued' || !loan.createdAt) return false;
-      const days = (Date.now() - Number(loan.createdAt)) / (1000 * 60 * 60 * 24);
-      return days > 14;
+    function getDueMeta(loan) {
+      if (loan.status === 'Returned') return { label: 'Returned', overdue: false };
+      if (state.forceOverdueDemo) return { label: 'Overdue Alert', overdue: true };
+      const created = Number(loan.createdAt || Date.now());
+      const dueMs = created + LOAN_DAYS * 24 * 60 * 60 * 1000;
+      const daysLeft = Math.ceil((dueMs - Date.now()) / (24 * 60 * 60 * 1000));
+      if (daysLeft < 0) return { label: `Overdue by ${Math.abs(daysLeft)}d`, overdue: true };
+      return { label: `Due in ${daysLeft || LOAN_DAYS} Days`, overdue: false };
     }
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const dot = type === 'error' ? '#DC2626' : type === 'success' ? '#16A34A' : '#D4A843';
-      const border = type === 'error' ? '#FECACA' : type === 'success' ? '#BBF7D0' : '#FDE68A';
-      container.innerHTML = '';
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const dot = type === 'error' ? '#DC2626' : type === 'success' ? '#0B7A72' : '#C98A1E';
+      const border = type === 'error' ? '#FECACA' : type === 'success' ? '#99F6E4' : '#FDE68A';
+      box.innerHTML = '';
       const el = document.createElement('div');
-      el.className = 'toast-enter pointer-events-auto bg-white text-lib-ink text-sm font-medium px-4 py-3 rounded-2xl shadow-lg border flex items-center gap-2.5';
+      el.className = 'toast-in pointer-events-auto bg-white text-lib-ink text-sm font-medium px-4 py-3 rounded-2xl shadow-lg border flex items-center gap-2.5';
       el.style.borderColor = border;
-      el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${dot}"></span><span>${escapeHtml(message)}</span>`;
-      container.appendChild(el);
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 3000);
+      el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${dot}"></span><span>${escapeHtml(msg)}</span>`;
+      box.appendChild(el);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.remove(), 3000);
     }
 
     function getUser() {
@@ -228,11 +211,11 @@
       try {
         const raw = localStorage.getItem(CACHE_KEY);
         if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.users) && parsed.users.length) state.users = parsed.users;
-        if (Array.isArray(parsed.books) && parsed.books.length) state.books = parsed.books;
-        if (Array.isArray(parsed.loans)) state.loans = parsed.loans;
-        if (Array.isArray(parsed.favorites)) state.favorites = parsed.favorites;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.users) && data.users.length) state.users = data.users;
+        if (Array.isArray(data.books) && data.books.length) state.books = data.books;
+        if (Array.isArray(data.loans)) state.loans = data.loans;
+        if (Array.isArray(data.favorites)) state.favorites = data.favorites;
       } catch (_) {}
     }
 
@@ -249,14 +232,14 @@
       }
     }
 
-    function renderPasswordInput(id, placeholder, required = true) {
+    function renderPasswordField(id, placeholder, required = true) {
       return `
         <div class="relative">
           <input id="${escapeHtml(id)}" type="password" ${required ? 'required' : ''} placeholder="${escapeHtml(placeholder)}"
-            class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-lib-border bg-white text-sm text-lib-ink focus:outline-none focus:border-lib-accent transition" />
+            class="w-full pl-4 pr-11 py-3 rounded-2xl border border-lib-border bg-white text-sm text-lib-ink focus:outline-none focus:border-lib-accent" />
           <button type="button" onclick="togglePasswordVisibility('${escapeHtml(id)}', this)" aria-pressed="false"
             aria-label="Toggle password visibility"
-            class="absolute inset-y-0 right-0 px-3 flex items-center text-lib-muted hover:text-lib-ink cursor-pointer">
+            class="absolute inset-y-0 right-0 px-3.5 flex items-center text-lib-muted hover:text-lib-ink cursor-pointer">
             <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
               <circle cx="12" cy="12" r="3"/>
@@ -265,187 +248,56 @@
         </div>
       `;
     }
-
-    function renderLogoBadge(size = 40) {
-      return `
-        <div class="rounded-full bg-[#102622] border border-[#D4A843] logo-ring flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;">
-          <svg viewBox="0 0 64 64" fill="none" style="width:${Math.round(size * 0.62)}px;height:${Math.round(size * 0.62)}px;">
-            <path d="M32 21C27.5 17.5 21 17 16 19.5V43.5C21 41 27.5 41.5 32 45C36.5 41.5 43 41 48 43.5V19.5C43 17 36.5 17.5 32 21Z" stroke="#E5C068" stroke-width="2.4" stroke-linejoin="round"/>
-            <path d="M32 21V45" stroke="#E5C068" stroke-width="2.4"/>
-          </svg>
-        </div>
-      `;
-    }
-
-    function renderAvatar(user, size = 96) {
-      return `
-        <div class="inline-flex items-center justify-center rounded-full bg-gradient-to-br from-[#0F766E] to-[#14B8A6] border-2 border-[#E5C068] shadow-md" style="width:${size}px;height:${size}px;">
-          <span class="font-bold text-white tracking-wide" style="font-size:${Math.round(size * 0.34)}px;">${escapeHtml(getInitials(user.name))}</span>
-        </div>
-      `;
-    }
-
-    function renderHomeTab(user) {
-      const isAdmin = user.role === 'admin';
-      const scoped = isAdmin ? state.loans : state.loans.filter(l => l.userId === user.id);
-      const issuedCount = scoped.filter(l => l.status === 'Issued').length;
-      const returnedCount = scoped.filter(l => l.status === 'Returned').length;
-      const overdueCount = scoped.filter(isLoanOverdue).length;
-
-      return `
-        <div class="space-y-5 fade-in">
-          <section class="hero-card border border-lib-border/90 rounded-3xl px-6 py-7 text-center flex flex-col items-center">
-            ${renderAvatar(user, 98)}
-            <h1 class="font-serif text-2xl font-black text-lib-ink mt-4 tracking-tight">${escapeHtml(user.name)}</h1>
-            <p class="font-serif italic text-xs text-lib-muted mt-1">
-              ${escapeHtml(user.name)} • Roll: ${escapeHtml(user.id)}
-            </p>
-            <p class="font-serif italic text-xs text-[#8C6D3F] mt-0.5">
-              ${escapeHtml(user.college || COLLEGE_NAME)}
-            </p>
-            <span class="mt-3.5 inline-flex items-center px-4 py-1 rounded-full text-xs font-semibold text-white bg-[#28A76E] shadow-sm">
-              Active
-            </span>
-          </section>
-
-          <section class="space-y-2.5">
-            <h2 class="font-serif text-sm font-bold text-lib-ink">My Library Activity</h2>
-            <div class="grid grid-cols-3 gap-2.5">
-              <button type="button" onclick="openActivityTab('active')" class="stat-issued border rounded-2xl py-4 px-2 text-center cursor-pointer transition hover:-translate-y-0.5">
-                <div class="text-xl font-extrabold text-[#C98A1E]">${issuedCount}</div>
-                <div class="text-xs font-medium text-[#9A7328] mt-0.5">Issued</div>
-              </button>
-              <button type="button" onclick="openActivityTab('history')" class="stat-returned border rounded-2xl py-4 px-2 text-center cursor-pointer transition hover:-translate-y-0.5">
-                <div class="text-xl font-extrabold text-[#0F766E]">${returnedCount}</div>
-                <div class="text-xs font-medium text-[#2A7A6B] mt-0.5">Returned</div>
-              </button>
-              <button type="button" onclick="openActivityTab('active')" class="stat-overdue border rounded-2xl py-4 px-2 text-center cursor-pointer transition hover:-translate-y-0.5">
-                <div class="text-xl font-extrabold text-[#C85A53]">${overdueCount}</div>
-                <div class="text-xs font-medium text-[#A45550] mt-0.5">Overdue</div>
-              </button>
-            </div>
-          </section>
-
-          <section class="space-y-2.5">
-            <h2 class="font-serif text-sm font-bold text-lib-ink">Quick Actions</h2>
-            <div class="grid grid-cols-2 gap-3.5">
-              <button type="button" onclick="setTab('catalog')" class="action-browse tile-shadow rounded-2xl py-6 px-4 text-white flex flex-col items-center justify-center gap-2 cursor-pointer transition hover:-translate-y-0.5">
-                <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor"><path d="M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2V5Zm9-2h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5V3Z"/></svg>
-                <span class="text-xs font-bold tracking-wide">Browse Books</span>
-              </button>
-              <button type="button" onclick="setTab('mybooks')" class="action-mybooks tile-shadow rounded-2xl py-6 px-4 text-white flex flex-col items-center justify-center gap-2 cursor-pointer transition hover:-translate-y-0.5">
-                <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor"><path d="M6 3h10a2 2 0 0 1 2 2v16l-6-3-6 3V5a2 2 0 0 1 2-2Z"/></svg>
-                <span class="text-xs font-bold tracking-wide">My Books</span>
-              </button>
-              <button type="button" onclick="setTab('profile')" class="action-profile tile-shadow rounded-2xl py-6 px-4 text-white flex flex-col items-center justify-center gap-2 cursor-pointer transition hover:-translate-y-0.5">
-                <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.4 0-8 2-8 4.5V21h16v-2.5c0-2.5-3.6-4.5-8-4.5Z"/></svg>
-                <span class="text-xs font-bold tracking-wide">My Profile</span>
-              </button>
-              <button type="button" onclick="toggleAlertsModal(true)" class="action-alerts tile-shadow rounded-2xl py-6 px-4 text-white flex flex-col items-center justify-center gap-2 cursor-pointer transition hover:-translate-y-0.5">
-                <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7v4.3l-1.7 2.6A1 1 0 0 0 4.1 17h15.8a1 1 0 0 0 .8-1.6L19 13.3V9a7 7 0 0 0-7-7Zm0 20a3 3 0 0 0 2.8-2H9.2A3 3 0 0 0 12 22Z"/></svg>
-                <span class="text-xs font-bold tracking-wide">Notifications</span>
-              </button>
-            </div>
-          </section>
-        </div>
-      `;
-    }
-    // =========================================================================
-    // AUTH SCREEN (WITH PASSWORD EYE TOGGLE)
-    // =========================================================================
     function renderAuth() {
       const isLogin = state.authMode === 'login';
       return `
         <div class="flex-1 flex items-center justify-center px-4 py-10">
-          <div class="w-full max-w-md hero-card border border-lib-border rounded-3xl p-6 sm:p-8 fade-in">
-            <div class="flex flex-col items-center text-center mb-6">
-              ${renderLogoBadge(76)}
-              <h1 class="font-serif text-2xl font-black text-lib-ink mt-4 tracking-tight">Smart Library</h1>
-              <p class="font-serif italic text-xs text-lib-muted mt-1">${escapeHtml(COLLEGE_NAME)} Catalog</p>
+          <div class="w-full max-w-md soft-card border border-lib-border rounded-3xl p-6 sm:p-8 fade-in">
+            <div class="text-center mb-6">
+              <h1 class="font-serif text-2xl font-black text-lib-ink">Smart Library</h1>
+              <p class="text-xs text-lib-muted mt-1">Campus Book Catalog &amp; Borrowing</p>
             </div>
 
-            <div class="grid grid-cols-2 bg-[#E9F1EC] p-1 rounded-2xl border border-lib-border mb-5">
-              <button
-                type="button"
-                onclick="setAuthMode('login')"
-                class="py-2 rounded-xl text-xs font-bold cursor-pointer transition ${isLogin ? 'bg-white text-lib-ink shadow-sm' : 'text-lib-muted hover:text-lib-ink'}"
-              >
-                Login
-              </button>
-              <button
-                type="button"
-                onclick="setAuthMode('register')"
-                class="py-2 rounded-xl text-xs font-bold cursor-pointer transition ${!isLogin ? 'bg-white text-lib-ink shadow-sm' : 'text-lib-muted hover:text-lib-ink'}"
-              >
-                Register
-              </button>
+            <div class="grid grid-cols-2 bg-[#EFF6F3] p-1 rounded-2xl border border-lib-border mb-5">
+              <button type="button" onclick="setAuthMode('login')" class="py-2 rounded-xl text-xs font-bold cursor-pointer ${isLogin ? 'bg-white text-lib-ink shadow-sm' : 'text-lib-muted'}">Login</button>
+              <button type="button" onclick="setAuthMode('register')" class="py-2 rounded-xl text-xs font-bold cursor-pointer ${!isLogin ? 'bg-white text-lib-ink shadow-sm' : 'text-lib-muted'}">Register</button>
             </div>
 
             ${isLogin ? `
               <form onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
                   <label class="block text-xs font-semibold text-lib-muted mb-1.5" for="login-id">Roll / Admin ID</label>
-                  <input
-                    id="login-id"
-                    type="text"
-                    required
-                    autocomplete="username"
-                    placeholder="e.g. 271 or ADMIN01"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border bg-white text-sm text-lib-ink focus:outline-none focus:border-lib-accent transition"
-                  />
+                  <input id="login-id" type="text" required autocomplete="username" placeholder="e.g. ADMIN01 or STU01"
+                    class="w-full px-4 py-3 rounded-2xl border border-lib-border bg-white text-sm text-lib-ink focus:outline-none focus:border-lib-accent" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-lib-muted mb-1.5" for="login-pass">Password</label>
-                  ${renderPasswordInput('login-pass', 'Enter your password')}
+                  ${renderPasswordField('login-pass', 'Enter your password')}
                 </div>
-                <button
-                  type="submit"
-                  class="w-full py-2.5 rounded-xl bg-lib-accent hover:bg-lib-accentDark text-white font-bold text-sm shadow-sm cursor-pointer transition"
-                >
-                  Sign In
-                </button>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-lib-accent hover:bg-lib-accentDark text-white font-bold text-sm cursor-pointer">Sign In</button>
               </form>
             ` : `
               <form onsubmit="handleRegister(event)" class="space-y-3.5">
                 <div>
                   <label class="block text-xs font-semibold text-lib-muted mb-1.5" for="reg-name">Full Name</label>
-                  <input
-                    id="reg-name"
-                    type="text"
-                    required
-                    placeholder="Your full name"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border bg-white text-sm text-lib-ink focus:outline-none focus:border-lib-accent transition"
-                  />
+                  <input id="reg-name" type="text" required placeholder="Your full name"
+                    class="w-full px-4 py-3 rounded-2xl border border-lib-border bg-white text-sm text-lib-ink focus:outline-none focus:border-lib-accent" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-lib-muted mb-1.5" for="reg-id">Roll Number / Student ID</label>
-                  <input
-                    id="reg-id"
-                    type="text"
-                    required
-                    placeholder="e.g. 271 or STU102"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border bg-white text-sm text-lib-ink focus:outline-none focus:border-lib-accent transition"
-                  />
+                  <label class="block text-xs font-semibold text-lib-muted mb-1.5" for="reg-roll">Roll Number</label>
+                  <input id="reg-roll" type="text" required placeholder="e.g. 271"
+                    class="w-full px-4 py-3 rounded-2xl border border-lib-border bg-white text-sm text-lib-ink focus:outline-none focus:border-lib-accent" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-lib-muted mb-1.5" for="reg-phone">Mobile Number (Optional)</label>
-                  <input
-                    id="reg-phone"
-                    type="tel"
-                    placeholder="Optional"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border bg-white text-sm text-lib-ink focus:outline-none focus:border-lib-accent transition"
-                  />
+                  <label class="block text-xs font-semibold text-lib-muted mb-1.5" for="reg-phone">Phone Number (optional)</label>
+                  <input id="reg-phone" type="tel" placeholder="Optional"
+                    class="w-full px-4 py-3 rounded-2xl border border-lib-border bg-white text-sm text-lib-ink focus:outline-none focus:border-lib-accent" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-lib-muted mb-1.5" for="reg-pass">Password</label>
-                  ${renderPasswordInput('reg-pass', 'Choose any password')}
+                  ${renderPasswordField('reg-pass', 'Create a password')}
                 </div>
-                <button
-                  type="submit"
-                  class="w-full py-2.5 rounded-xl bg-lib-accent hover:bg-lib-accentDark text-white font-bold text-sm shadow-sm cursor-pointer transition"
-                >
-                  Create Account
-                </button>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-lib-accent hover:bg-lib-accentDark text-white font-bold text-sm cursor-pointer">Create Account</button>
               </form>
             `}
           </div>
@@ -453,120 +305,165 @@
       `;
     }
 
-    // =========================================================================
-    // CATALOG, MY BOOKS & PROFILE TABS
-    // =========================================================================
+    function renderHomeTab(user) {
+      const isAdmin = user.role === 'admin';
+      const scoped = isAdmin ? state.loans : state.loans.filter(l => l.userId === user.id);
+      const issuedLogs = scoped.filter(l => l.status === 'Issued');
+
+      return `
+        <div class="space-y-6 fade-in">
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-bold text-lib-ink">Quick Actions</h2>
+            <div class="grid grid-cols-2 gap-3.5">
+              <button type="button" onclick="setTab('catalog')" class="tile-browse tile-shadow rounded-2xl p-4 text-left text-lib-ink cursor-pointer transition hover:-translate-y-0.5">
+                <svg viewBox="0 0 24 24" class="w-6 h-6 mb-3" fill="currentColor"><path d="M6 3h11a1 1 0 0 1 1 1v17l-6.5-3.5L5 21V4a1 1 0 0 1 1-1Z"/></svg>
+                <div class="text-sm font-bold">Browse Books</div>
+              </button>
+              <button type="button" onclick="setTab('mybooks')" class="tile-loans tile-shadow rounded-2xl p-4 text-left text-white cursor-pointer transition hover:-translate-y-0.5">
+                <svg viewBox="0 0 24 24" class="w-6 h-6 mb-3" fill="currentColor"><path d="M4 6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11H6a2 2 0 0 1-2-2V6Zm15 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9v-2h11V8Z"/></svg>
+                <div class="text-sm font-bold">All Loans</div>
+              </button>
+              <button type="button" onclick="setTab('profile')" class="tile-profile tile-shadow rounded-2xl p-4 text-left text-lib-ink cursor-pointer transition hover:-translate-y-0.5">
+                <svg viewBox="0 0 24 24" class="w-6 h-6 mb-3" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.4 0-8 2-8 4.5V21h16v-2.5c0-2.5-3.6-4.5-8-4.5Z"/></svg>
+                <div class="text-sm font-bold">My Profile</div>
+              </button>
+              <button type="button" onclick="triggerOverdueAlert()" class="tile-alerts tile-shadow rounded-2xl p-4 text-left text-lib-ink cursor-pointer transition hover:-translate-y-0.5">
+                <svg viewBox="0 0 24 24" class="w-6 h-6 mb-3" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7v4.3l-1.7 2.6A1 1 0 0 0 4.1 17h15.8a1 1 0 0 0 .8-1.6L19 13.3V9a7 7 0 0 0-7-7Zm0 20a3 3 0 0 0 2.8-2H9.2A3 3 0 0 0 12 22Z"/></svg>
+                <div class="text-sm font-bold">Notifications</div>
+              </button>
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <h2 class="font-serif text-xl font-bold text-lib-ink">Live Issued Logs</h2>
+            ${issuedLogs.length === 0 ? `
+              <div class="soft-card border border-lib-border rounded-2xl p-6 text-center text-sm text-lib-muted">
+                No active issued books right now.
+              </div>
+            ` : issuedLogs.map(loan => `
+              <div class="soft-card border border-lib-border/80 rounded-2xl px-5 py-4 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="font-bold text-base text-lib-ink truncate">${escapeHtml(loan.bookTitle)}</h3>
+                  <p class="text-xs text-lib-muted mt-0.5">${escapeHtml(loan.userName)} (${escapeHtml(loan.userName)})</p>
+                  <p class="text-xs text-lib-muted mt-0.5">Issued: ${escapeHtml(loan.issuedLabel || loan.issuedOn)}</p>
+                </div>
+                <span class="shrink-0 px-4 py-1 rounded-full text-xs font-bold text-white bg-[#C97A08]">Issued</span>
+              </div>
+            `).join('')}
+          </section>
+        </div>
+      `;
+    }
+
     function renderCatalogTab(user) {
       const isAdmin = user.role === 'admin';
       const q = state.searchQuery.trim().toLowerCase();
-      const categories = ['All', ...Array.from(new Set(
-        state.books.map(b => (b.category || 'General').trim()).filter(Boolean)
-      ))];
+      const categories = ['All', 'Programming', 'Fiction', 'Science', 'History', 'Business'];
 
       const filtered = state.books.filter(b => {
-        const cat = (b.category || 'General').trim();
-        const matchesCat = state.selectedCategory === 'All' || cat === state.selectedCategory;
+        const matchesCat = state.selectedCategory === 'All' || b.category === state.selectedCategory;
         const matchesQuery =
           !q ||
           String(b.title || '').toLowerCase().includes(q) ||
           String(b.author || '').toLowerCase().includes(q) ||
-          cat.toLowerCase().includes(q);
+          String(b.category || '').toLowerCase().includes(q);
         return matchesCat && matchesQuery;
       });
 
       return `
         <div class="space-y-4 fade-in">
-          <div class="flex items-center gap-2.5">
-            <input
-              type="text"
-              value="${escapeHtml(state.searchQuery)}"
-              oninput="setSearchQuery(this.value)"
-              placeholder="Search title, author, or subject..."
-              class="flex-1 bg-white border border-lib-border rounded-2xl px-4 py-2.5 text-sm text-lib-ink focus:outline-none focus:border-lib-accent tile-shadow"
-            />
+          <div class="flex items-center justify-between gap-3">
+            <h1 class="font-serif text-2xl font-black text-lib-ink">
+              Book Catalogue <span class="font-sans text-lg font-medium text-lib-muted">(${state.books.length})</span>
+            </h1>
             ${isAdmin ? `
-              <button
-                type="button"
-                onclick="toggleAddBookModal(true)"
-                class="px-4 py-2.5 rounded-2xl bg-lib-accent hover:bg-lib-accentDark text-white text-xs font-bold shrink-0 tile-shadow cursor-pointer transition"
-              >
+              <button type="button" onclick="toggleAddBookModal(true)" class="px-4 py-2 rounded-xl bg-lib-accent hover:bg-lib-accentDark text-white text-xs font-bold shrink-0 cursor-pointer">
                 + Add Book
               </button>
             ` : ''}
+          </div>
+
+          <div class="relative">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 text-lib-muted absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="text" value="${escapeHtml(state.searchQuery)}" oninput="setSearchQuery(this.value)" placeholder="Search books..."
+              class="w-full pl-11 pr-4 py-3 rounded-2xl border border-lib-border bg-white text-sm text-lib-ink focus:outline-none focus:border-lib-accent soft-card" />
           </div>
 
           <div class="flex items-center gap-2 overflow-x-auto pb-1">
             ${categories.map(cat => {
               const active = state.selectedCategory === cat;
               return `
-                <button
-                  type="button"
-                  onclick="setSelectedCategory('${escapeHtml(cat)}')"
-                  class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer transition ${
-                    active
-                      ? 'bg-lib-ink text-white border-lib-ink'
-                      : 'bg-white text-lib-muted border-lib-border hover:text-lib-ink'
-                  }"
-                >
+                <button type="button" onclick="setSelectedCategory('${escapeHtml(cat)}')"
+                  class="shrink-0 px-4 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition ${
+                    active ? 'bg-lib-accent text-white border-lib-accent' : 'bg-white text-lib-muted border-lib-border hover:text-lib-ink'
+                  }">
                   ${escapeHtml(cat)}
                 </button>
               `;
             }).join('')}
           </div>
 
-          <div class="space-y-3">
+          <div class="space-y-3.5">
             ${filtered.length === 0 ? `
-              <div class="hero-card border border-lib-border rounded-2xl p-8 text-center text-sm text-lib-muted">
-                No matching books found.
-              </div>
+              <div class="soft-card border border-lib-border rounded-2xl p-8 text-center text-sm text-lib-muted">No books match your filter.</div>
             ` : filtered.map(book => {
               const avail = Math.max(0, Number(book.available ?? 0));
               const total = Math.max(avail, Number(book.total ?? avail));
-              const hasActiveLoan = state.loans.some(
-                l => l.userId === user.id && l.bookId === book.id && l.status === 'Issued'
-              );
               const isFav = state.favorites.includes(book.id);
-              const disabled = avail <= 0 || hasActiveLoan;
-
+              const hasActiveLoan = state.loans.some(l => l.userId === user.id && l.bookId === book.id && l.status === 'Issued');
               return `
-                <div class="hero-card border border-lib-border/90 rounded-2xl p-4 flex items-center justify-between gap-3">
-                  <div class="min-w-0">
-                    <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-lib-accent bg-teal-50 border border-teal-100 px-2.5 py-0.5 rounded-full">
-                      ${escapeHtml(book.category || 'General')}
-                    </span>
-                    <h3 class="font-serif font-bold text-base text-lib-ink mt-1.5 truncate">${escapeHtml(book.title)}</h3>
-                    <p class="text-xs text-lib-muted mt-0.5">
-                      ${escapeHtml(book.author)} • <span class="font-semibold text-lib-ink">${avail}</span>/${total} available
-                    </p>
-                  </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onclick="toggleFavorite('${escapeHtml(book.id)}')"
-                      aria-label="Toggle favorite"
-                      class="w-9 h-9 rounded-xl border border-lib-border bg-white flex items-center justify-center cursor-pointer transition ${isFav ? 'text-[#E11D48]' : 'text-lib-muted hover:text-[#E11D48]'}"
-                    >
-                      <svg viewBox="0 0 24 24" class="w-4 h-4" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
-                        <path d="M12 21s-7-4.4-9.5-8.6C.6 9.2 2.4 5.5 6.2 5.2c2-.2 3.8.8 5.8 2.6 2-1.8 3.8-2.8 5.8-2.6 3.8.3 5.6 4 3.7 7.2C19 16.6 12 21 12 21Z"/>
-                      </svg>
-                    </button>
-                    ${!isAdmin ? `
-                      <button
-                        type="button"
-                        onclick="issueBook('${escapeHtml(book.id)}')"
-                        ${disabled ? 'disabled' : ''}
-                        class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${
-                          hasActiveLoan
-                            ? 'bg-teal-50 text-lib-accent border border-teal-200 cursor-not-allowed'
-                            : avail <= 0
-                              ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                              : 'bg-lib-accent hover:bg-lib-accentDark text-white shadow-sm cursor-pointer'
-                        }"
-                      >
-                        ${hasActiveLoan ? 'Issued' : (avail <= 0 ? 'Out' : 'Issue')}
+                <div class="soft-card border border-lib-border/80 rounded-2xl p-4 space-y-3">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-start gap-3.5 min-w-0">
+                      <div class="w-14 h-20 rounded-xl flex flex-col items-center justify-center text-white shrink-0 shadow-sm" style="background:${escapeHtml(book.color || '#0F766E')}">
+                        <span class="text-sm font-extrabold leading-none">${escapeHtml(book.badge || getInitials(book.title))}</span>
+                        <span class="text-[10px] opacity-90 mt-1">${escapeHtml(book.category || 'Book')}</span>
+                      </div>
+                      <div class="min-w-0">
+                        <h3 class="font-bold text-base text-lib-ink leading-snug truncate">${escapeHtml(book.title)}</h3>
+                        <p class="text-xs text-lib-muted mt-0.5">${escapeHtml(book.author)}</p>
+                        <p class="text-xs font-semibold text-[#C98A1E] mt-1">${escapeHtml(book.category)} • ★ ${escapeHtml(book.rating ?? '4.7')}</p>
+                        <span class="inline-block mt-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          ${avail} / ${total} available
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col items-end gap-2 shrink-0">
+                      <button type="button" onclick="toggleFavorite('${escapeHtml(book.id)}')" aria-label="Favorite"
+                        class="text-lib-muted hover:text-rose-600 cursor-pointer ${isFav ? 'text-rose-600' : ''}">
+                        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+                          <path d="M12 21s-7-4.4-9.5-8.6C.6 9.2 2.4 5.5 6.2 5.2c2-.2 3.8.8 5.8 2.6 2-1.8 3.8-2.8 5.8-2.6 3.8.3 5.6 4 3.7 7.2C19 16.6 12 21 12 21Z"/>
+                        </svg>
                       </button>
-                    ` : ''}
+                      ${!isAdmin ? `
+                        <button type="button" onclick="issueBook('${escapeHtml(book.id)}')" ${avail <= 0 || hasActiveLoan ? 'disabled' : ''}
+                          class="px-4 py-1.5 rounded-xl text-xs font-bold ${
+                            hasActiveLoan ? 'bg-teal-50 text-lib-accent border border-teal-200'
+                              : avail <= 0 ? 'bg-slate-100 text-slate-400'
+                              : 'bg-lib-accent hover:bg-lib-accentDark text-white cursor-pointer'
+                          }">
+                          ${hasActiveLoan ? 'Issued' : (avail <= 0 ? 'Out' : 'Issue')}
+                        </button>
+                      ` : ''}
+                    </div>
                   </div>
+
+                  ${isAdmin ? `
+                    <div class="pt-2.5 border-t border-lib-border/70 flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 text-xs text-lib-muted">
+                        <span>Stock:</span>
+                        <button type="button" onclick="adjustStock('${escapeHtml(book.id)}', -1)" class="w-7 h-7 rounded-lg border border-lib-border bg-[#F4F9F6] font-bold text-lib-ink cursor-pointer">−</button>
+                        <span class="font-bold text-lib-accent">${avail}/${total}</span>
+                        <button type="button" onclick="adjustStock('${escapeHtml(book.id)}', 1)" class="w-7 h-7 rounded-lg border border-lib-border bg-[#F4F9F6] font-bold text-lib-accent cursor-pointer">+</button>
+                      </div>
+                      <button type="button" onclick="removeBook('${escapeHtml(book.id)}')" class="px-3.5 py-1.5 rounded-xl border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50 cursor-pointer">
+                        Remove Book
+                      </button>
+                    </div>
+                  ` : ''}
                 </div>
               `;
             }).join('')}
@@ -574,65 +471,69 @@
         </div>
       `;
     }
-
     function renderMyBooksTab(user) {
       const isAdmin = user.role === 'admin';
       const scoped = isAdmin ? state.loans : state.loans.filter(l => l.userId === user.id);
-      const activeLoans = scoped.filter(l => l.status === 'Issued');
-      const historyLoans = scoped.filter(l => l.status === 'Returned');
-      const list = state.myBooksSubTab === 'active' ? activeLoans : historyLoans;
+      const issued = scoped.filter(l => l.status === 'Issued');
+      const history = scoped.filter(l => l.status === 'Returned');
+      const rows = state.myBooksSubTab === 'issued' ? issued : history;
 
       return `
         <div class="space-y-4 fade-in">
-          <div class="grid grid-cols-2 bg-white p-1 rounded-2xl border border-lib-border tile-shadow">
-            <button
-              type="button"
-              onclick="setMyBooksSubTab('active')"
-              class="py-2 rounded-xl text-xs font-bold cursor-pointer transition ${state.myBooksSubTab === 'active' ? 'bg-lib-accent text-white shadow-sm' : 'text-lib-muted hover:text-lib-ink'}"
-            >
-              Active (${activeLoans.length})
-            </button>
-            <button
-              type="button"
-              onclick="setMyBooksSubTab('history')"
-              class="py-2 rounded-xl text-xs font-bold cursor-pointer transition ${state.myBooksSubTab === 'history' ? 'bg-lib-accent text-white shadow-sm' : 'text-lib-muted hover:text-lib-ink'}"
-            >
-              History (${historyLoans.length})
+          <div class="flex items-center justify-between gap-2">
+            <h1 class="font-serif text-2xl font-black text-lib-ink">All Loans &amp; Alerts</h1>
+            <button type="button" onclick="triggerOverdueAlert()" class="text-xs font-bold text-[#C98A1E] hover:underline cursor-pointer">
+              Test Overdue Alert
             </button>
           </div>
 
-          <div class="space-y-3">
-            ${list.length === 0 ? `
-              <div class="hero-card border border-lib-border rounded-2xl p-8 text-center text-sm text-lib-muted">
-                ${state.myBooksSubTab === 'active' ? 'No active borrowed books.' : 'No returned books in history yet.'}
+          <div class="grid grid-cols-2 border-b border-lib-border">
+            <button type="button" onclick="setMyBooksSubTab('issued')"
+              class="py-3 text-sm font-bold border-b-2 cursor-pointer transition ${
+                state.myBooksSubTab === 'issued' ? 'border-lib-accent text-lib-accent' : 'border-transparent text-lib-muted'
+              }">
+              All Issued (${issued.length})
+            </button>
+            <button type="button" onclick="setMyBooksSubTab('history')"
+              class="py-3 text-sm font-bold border-b-2 cursor-pointer transition ${
+                state.myBooksSubTab === 'history' ? 'border-lib-accent text-lib-accent' : 'border-transparent text-lib-muted'
+              }">
+              History (${history.length})
+            </button>
+          </div>
+
+          <div class="space-y-3.5">
+            ${rows.length === 0 ? `
+              <div class="soft-card border border-lib-border rounded-2xl p-8 text-center text-sm text-lib-muted">
+                ${state.myBooksSubTab === 'issued' ? 'No active issued books.' : 'No returned books in history yet.'}
               </div>
-            ` : list.map(item => {
-              const overdue = isLoanOverdue(item);
+            ` : rows.map(loan => {
+              const due = getDueMeta(loan);
+              const badgeClass = loan.status === 'Returned'
+                ? 'bg-[#16A34A]'
+                : (due.overdue ? 'bg-[#DC2626]' : 'bg-[#C97A08]');
               return `
-                <div class="hero-card border border-lib-border/90 rounded-2xl p-4">
+                <div class="soft-card border border-lib-border/80 rounded-2xl p-5 space-y-3">
                   <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
-                      <h3 class="font-bold text-base text-lib-ink leading-snug">${escapeHtml(item.bookTitle)}</h3>
-                      ${isAdmin ? `<p class="text-xs text-lib-muted mt-0.5">Student: ${escapeHtml(item.userName)} (${escapeHtml(item.userId)})</p>` : ''}
-                      <p class="text-xs text-lib-muted mt-1">
-                        Issued On: ${escapeHtml(item.issuedOn)}${item.returnedOn ? ` • Returned: ${escapeHtml(item.returnedOn)}` : ''}
-                      </p>
+                      <h3 class="font-bold text-lg text-lib-ink leading-snug">${escapeHtml(loan.bookTitle)}</h3>
+                      <p class="text-xs text-lib-muted mt-0.5">Student: <span class="font-semibold text-lib-ink">${escapeHtml(loan.userName)}</span> (${escapeHtml(loan.userId)})</p>
+                      <p class="text-xs text-lib-muted mt-1">Issued On: ${escapeHtml(loan.issuedLabel || loan.issuedOn)}</p>
+                      ${loan.status === 'Returned'
+                        ? `<p class="text-xs text-lib-muted mt-0.5">Returned On: ${escapeHtml(loan.returnedLabel || loan.returnedOn)}</p>`
+                        : `<p class="text-xs text-lib-muted mt-0.5">Due On: ${escapeHtml(loan.dueOn)}</p>`
+                      }
                     </div>
-                    <div class="flex flex-col items-end gap-2 shrink-0">
-                      <span class="text-[11px] font-bold text-white px-3 py-1 rounded-full ${overdue ? 'bg-[#C85A53]' : (item.status === 'Issued' ? 'bg-lib-accent' : 'bg-slate-500')}">
-                        ${overdue ? 'Overdue' : escapeHtml(item.status)}
-                      </span>
-                      ${item.status === 'Issued' ? `
-                        <button
-                          type="button"
-                          onclick="returnBook('${escapeHtml(item.id)}')"
-                          class="text-xs font-bold text-lib-accent hover:underline cursor-pointer"
-                        >
-                          Return Book
-                        </button>
-                      ` : ''}
-                    </div>
+                    <span class="shrink-0 px-3.5 py-1 rounded-full text-xs font-bold text-white ${badgeClass}">
+                      ${escapeHtml(due.label)}
+                    </span>
                   </div>
+                  ${loan.status === 'Issued' ? `
+                    <button type="button" onclick="returnBook('${escapeHtml(loan.id)}')"
+                      class="px-5 py-2.5 rounded-xl bg-lib-accent hover:bg-lib-accentDark text-white text-xs font-bold cursor-pointer">
+                      Mark Returned
+                    </button>
+                  ` : ''}
                 </div>
               `;
             }).join('')}
@@ -642,107 +543,127 @@
     }
 
     function renderProfileTab(user) {
-      const myActive = state.loans.filter(l => l.userId === user.id && l.status === 'Issued').length;
-      const myReturned = state.loans.filter(l => l.userId === user.id && l.status === 'Returned').length;
-
       return `
         <div class="space-y-4 fade-in">
-          <div class="hero-card border border-lib-border rounded-3xl p-6 flex flex-col items-center text-center">
-            ${renderAvatar(user, 92)}
-            <h2 class="font-serif text-xl font-bold text-lib-ink mt-3">${escapeHtml(user.name)}</h2>
-            <p class="font-serif italic text-xs text-lib-muted mt-0.5">Roll: ${escapeHtml(user.id)} • ${escapeHtml(user.college || COLLEGE_NAME)}</p>
-            ${user.phone ? `<p class="text-xs text-lib-muted mt-0.5">Phone: ${escapeHtml(user.phone)}</p>` : ''}
+          <h1 class="font-serif text-2xl font-black text-lib-ink text-center">My Profile</h1>
 
-            <div class="grid grid-cols-2 gap-3 w-full mt-5">
-              <div class="stat-issued border rounded-2xl p-3.5">
-                <div class="text-xl font-extrabold text-[#C98A1E]">${myActive}</div>
-                <div class="text-[11px] font-medium text-[#9A7328]">Active Loans</div>
-              </div>
-              <div class="stat-returned border rounded-2xl p-3.5">
-                <div class="text-xl font-extrabold text-[#0F766E]">${myReturned}</div>
-                <div class="text-[11px] font-medium text-[#2A7A6B]">Returned</div>
-              </div>
+          <div class="soft-card border border-lib-border rounded-3xl p-6 flex flex-col items-center text-center">
+            <div class="w-24 h-24 rounded-full bg-gradient-to-br from-[#0B7A72] to-[#14B8A6] border-2 border-[#D4A843] flex items-center justify-center shadow-md">
+              <span class="text-3xl font-extrabold text-white">${escapeHtml(getInitials(user.name))}</span>
             </div>
+            <h2 class="font-serif text-2xl font-bold text-lib-ink mt-3.5">${escapeHtml(user.name)}</h2>
+            <p class="text-xs text-lib-muted mt-1">ID: ${escapeHtml(user.id)} • Roll: ${escapeHtml(user.rollNo || user.id)}</p>
+            <p class="text-xs font-semibold text-[#C98A1E] mt-1">${escapeHtml(user.college || 'Smart Library Central')}</p>
+            ${user.phone ? `<p class="text-xs text-lib-muted mt-1">${escapeHtml(user.phone)}</p>` : ''}
           </div>
 
-          <div class="hero-card border border-lib-border rounded-2xl p-4 space-y-2.5">
-            <button
-              type="button"
-              onclick="togglePasswordModal(true)"
-              class="w-full py-2.5 px-4 rounded-xl border border-lib-border bg-white text-sm font-semibold text-lib-ink hover:bg-[#F4F7F5] text-left cursor-pointer transition"
-            >
+          <form onsubmit="handleSaveProfile(event)" class="soft-card border border-lib-border rounded-3xl p-5 space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-lib-muted mb-1" for="prof-name">Full Name</label>
+              <input id="prof-name" type="text" required value="${escapeHtml(user.name)}"
+                class="w-full px-4 py-3 rounded-2xl border border-lib-border bg-white text-sm text-lib-ink focus:outline-none focus:border-lib-accent" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-lib-muted mb-1" for="prof-roll">Student Roll No</label>
+              <input id="prof-roll" type="text" required value="${escapeHtml(user.rollNo || user.id)}"
+                class="w-full px-4 py-3 rounded-2xl border border-lib-border bg-white text-sm text-lib-ink focus:outline-none focus:border-lib-accent" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-lib-muted mb-1" for="prof-college">College Name</label>
+              <input id="prof-college" type="text" required value="${escapeHtml(user.college || 'Smart Library Central')}"
+                class="w-full px-4 py-3 rounded-2xl border border-lib-border bg-white text-sm text-lib-ink focus:outline-none focus:border-lib-accent" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-lib-muted mb-1" for="prof-phone">Phone Number (optional)</label>
+              <input id="prof-phone" type="tel" value="${escapeHtml(user.phone || '')}"
+                class="w-full px-4 py-3 rounded-2xl border border-lib-border bg-white text-sm text-lib-ink focus:outline-none focus:border-lib-accent" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-2xl bg-lib-accent hover:bg-lib-accentDark text-white font-bold text-sm cursor-pointer">
+              Save Profile
+            </button>
+          </form>
+
+          <div class="soft-card border border-lib-border rounded-3xl p-5 space-y-3">
+            <h3 class="font-serif text-lg font-bold text-lib-ink">Overdue Notification Tone</h3>
+            <p class="text-xs text-lib-muted">Current: ${escapeHtml(user.tone || 'Default Notification Tone')}</p>
+            <button type="button" onclick="toggleToneModal(true)"
+              class="w-full py-3 rounded-2xl bg-[#E8F3EE] hover:bg-[#D9ECE3] text-lib-accent font-bold text-sm cursor-pointer">
+              Choose Notifying Tone
+            </button>
+          </div>
+
+          <form onsubmit="handleChangePassword(event)" class="soft-card border border-lib-border rounded-3xl p-5 space-y-3">
+            ${renderPasswordField('prof-new-pass', 'New Password')}
+            <button type="submit" class="w-full py-3 rounded-2xl bg-lib-accent hover:bg-lib-accentDark text-white font-bold text-sm cursor-pointer">
               Change Password
             </button>
-            <button
-              type="button"
-              onclick="logout()"
-              class="w-full py-2.5 px-4 rounded-xl bg-red-50 text-red-700 text-sm font-bold hover:bg-red-100 text-left cursor-pointer transition"
-            >
-              Sign Out
-            </button>
-          </div>
+          </form>
+
+          <button type="button" onclick="logout()"
+            class="w-full py-3.5 rounded-2xl bg-white border border-rose-200 text-rose-600 font-bold text-sm hover:bg-rose-50 cursor-pointer">
+            Logout
+          </button>
         </div>
       `;
     }
 
     function renderModals() {
+      const user = getUser();
       let html = '';
 
       if (state.showAddBookModal) {
         html += `
-          <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-            <form onsubmit="handleAddBook(event)" class="bg-white border border-lib-border rounded-3xl p-6 w-full max-w-md space-y-3 tile-shadow fade-in">
-              <h3 class="font-serif text-lg font-bold text-lib-ink">Add New Book</h3>
-              <input id="book-title" type="text" required placeholder="Book Title" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm" />
-              <input id="book-author" type="text" required placeholder="Author" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm" />
-              <input id="book-category" type="text" required placeholder="Category (e.g. CS)" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm" />
-              <input id="book-copies" type="number" min="1" value="3" required placeholder="Copies" class="w-full px-3.5 py-2.5 rounded-xl border border-lib-border text-sm" />
-              <div class="flex gap-2 pt-2">
-                <button type="button" onclick="toggleAddBookModal(false)" class="flex-1 py-2.5 rounded-xl border border-lib-border text-sm font-semibold cursor-pointer">Cancel</button>
-                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-lib-accent text-white text-sm font-bold cursor-pointer">Save Book</button>
-              </div>
-            </form>
-          </div>
-        `;
-      }
-
-      if (state.showPasswordModal) {
-        html += `
-          <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-            <form onsubmit="handleChangePassword(event)" class="bg-white border border-lib-border rounded-3xl p-6 w-full max-w-md space-y-3.5 tile-shadow fade-in">
-              <h3 class="font-serif text-lg font-bold text-lib-ink">Change Password</h3>
-              ${renderPasswordInput('new-pass', 'Enter new password')}
-              <div class="flex gap-2 pt-1">
-                <button type="button" onclick="togglePasswordModal(false)" class="flex-1 py-2.5 rounded-xl border border-lib-border text-sm font-semibold cursor-pointer">Cancel</button>
-                <button type="submit" class="flex-1 py-2.5 rounded-xl bg-lib-accent text-white text-sm font-bold cursor-pointer">Update</button>
-              </div>
-            </form>
-          </div>
-        `;
-      }
-
-      if (state.showAlertsModal) {
-        const user = getUser();
-        const scoped = user?.role === 'admin' ? state.loans : state.loans.filter(l => l.userId === user?.id);
-        const overdue = scoped.filter(isLoanOverdue);
-        html += `
-          <div class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-            <div class="bg-white border border-lib-border rounded-3xl p-6 w-full max-w-md space-y-3 tile-shadow fade-in">
+          <div class="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+            <form onsubmit="handleAddBook(event)" class="bg-white border border-lib-border rounded-3xl p-6 w-full max-w-md space-y-3.5 shadow-2xl fade-in">
               <div class="flex items-center justify-between">
-                <h3 class="font-serif text-lg font-bold text-lib-ink">Notifications</h3>
-                <button type="button" onclick="toggleAlertsModal(false)" class="text-lib-muted hover:text-lib-ink text-sm font-bold cursor-pointer">✕</button>
+                <h3 class="font-serif text-xl font-bold text-lib-ink">Add New Book (Admin)</h3>
+                <button type="button" onclick="toggleAddBookModal(false)" class="text-lib-muted hover:text-lib-ink text-lg cursor-pointer">✕</button>
               </div>
-              ${overdue.length === 0 ? `
-                <p class="text-sm text-lib-muted py-4 text-center">No overdue notices. All books are on schedule.</p>
-              ` : `
-                <div class="space-y-2 max-h-64 overflow-y-auto">
-                  ${overdue.map(l => `
-                    <div class="p-3 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-900">
-                      <b>Overdue:</b> ${escapeHtml(l.bookTitle)} (Issued ${escapeHtml(l.issuedOn)})
-                    </div>
-                  `).join('')}
+              <input id="book-title" type="text" required placeholder="Book Title" class="w-full px-4 py-3 rounded-2xl border border-lib-border text-sm" />
+              <input id="book-author" type="text" required placeholder="Author Name" class="w-full px-4 py-3 rounded-2xl border border-lib-border text-sm" />
+              <select id="book-category" class="w-full px-4 py-3 rounded-2xl border border-lib-border text-sm bg-white">
+                <option value="Programming">Programming</option>
+                <option value="Fiction">Fiction</option>
+                <option value="Science">Science</option>
+                <option value="History">History</option>
+                <option value="Business">Business</option>
+              </select>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-lib-muted mb-1">Rating (1–5)</label>
+                  <input id="book-rating" type="number" step="0.1" min="1" max="5" value="4.7" class="w-full px-4 py-3 rounded-2xl border border-lib-border text-sm" />
                 </div>
-              `}
+                <div>
+                  <label class="block text-xs text-lib-muted mb-1">Total Copies</label>
+                  <input id="book-copies" type="number" min="1" value="3" required class="w-full px-4 py-3 rounded-2xl border border-lib-border text-sm" />
+                </div>
+              </div>
+              <button type="submit" class="w-full py-3 rounded-2xl bg-lib-accent hover:bg-lib-accentDark text-white font-bold text-sm cursor-pointer">
+                Add to Catalogue
+              </button>
+            </form>
+          </div>
+        `;
+      }
+
+      if (state.showToneModal && user) {
+        html += `
+          <div class="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+            <div class="bg-white border border-lib-border rounded-3xl p-6 w-full max-w-sm space-y-2.5 shadow-2xl fade-in">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="font-serif text-lg font-bold text-lib-ink">Notification Tone</h3>
+                <button type="button" onclick="toggleToneModal(false)" class="text-lib-muted hover:text-lib-ink cursor-pointer">✕</button>
+              </div>
+              ${TONE_OPTIONS.map(tone => `
+                <button type="button" onclick="selectTone('${escapeHtml(tone)}')"
+                  class="w-full px-4 py-3 rounded-2xl border text-left text-sm font-semibold cursor-pointer ${
+                    (user.tone || 'Default Notification Tone') === tone
+                      ? 'border-lib-accent bg-teal-50 text-lib-accent'
+                      : 'border-lib-border text-lib-ink hover:bg-[#F4F9F6]'
+                  }">
+                  ${escapeHtml(tone)}
+                </button>
+              `).join('')}
             </div>
           </div>
         `;
@@ -750,442 +671,3 @@
 
       return html;
     }
-    // =========================================================================
-    // MAIN RENDER
-    // =========================================================================
-    function render() {
-      const app = document.getElementById('app');
-      if (!app) return;
-
-      const user = getUser();
-      if (!user) {
-        app.innerHTML = renderAuth();
-        return;
-      }
-
-      const isAdmin = user.role === 'admin';
-      const scoped = isAdmin ? state.loans : state.loans.filter(l => l.userId === user.id);
-      const overdueCount = scoped.filter(isLoanOverdue).length;
-
-      const bodyContent =
-        state.activeTab === 'home' ? renderHomeTab(user) :
-        state.activeTab === 'catalog' ? renderCatalogTab(user) :
-        state.activeTab === 'mybooks' ? renderMyBooksTab(user) :
-        renderProfileTab(user);
-
-      const navBtn = (tab, label, iconSvg) => {
-        const active = state.activeTab === tab;
-        return `
-          <button
-            type="button"
-            onclick="setTab('${tab}')"
-            class="flex flex-col items-center justify-center gap-1 py-2.5 cursor-pointer transition ${active ? 'text-[#16302B]' : 'text-[#6E8079] hover:text-[#16302B]'}"
-          >
-            <span class="px-4 py-1 rounded-full transition ${active ? 'bg-[#D3E3DD]' : ''}">
-              ${iconSvg}
-            </span>
-            <span class="text-[11px] font-semibold leading-none">${label}</span>
-          </button>
-        `;
-      };
-
-      app.innerHTML = `
-        <header class="sticky top-0 z-30 bg-[#EDF5F1]/95 backdrop-blur border-b border-lib-border/70">
-          <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <button type="button" onclick="setTab('home')" class="flex items-center gap-2.5 min-w-0 cursor-pointer">
-              ${renderLogoBadge(38)}
-              <span class="font-serif font-black text-sm tracking-wide text-[#9A7B2C] truncate">SMART LIBRARY</span>
-            </button>
-
-            <div class="flex items-center gap-2.5 shrink-0">
-              <button
-                type="button"
-                onclick="setTab('catalog')"
-                aria-label="Favorites and Catalog"
-                class="relative w-9 h-9 rounded-full flex items-center justify-center text-[#E11D48] hover:bg-white/70 cursor-pointer transition"
-              >
-                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor">
-                  <path d="M12 21s-7-4.4-9.5-8.6C.6 9.2 2.4 5.5 6.2 5.2c2-.2 3.8.8 5.8 2.6 2-1.8 3.8-2.8 5.8-2.6 3.8.3 5.6 4 3.7 7.2C19 16.6 12 21 12 21Z"/>
-                </svg>
-                ${state.favorites.length > 0 ? `<span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#E11D48]"></span>` : ''}
-              </button>
-
-              <button
-                type="button"
-                onclick="toggleAlertsModal(true)"
-                aria-label="Notifications"
-                class="relative w-9 h-9 rounded-full flex items-center justify-center text-[#D4A843] hover:bg-white/70 cursor-pointer transition"
-              >
-                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor">
-                  <path d="M12 2a7 7 0 0 0-7 7v4.3l-1.7 2.6A1 1 0 0 0 4.1 17h15.8a1 1 0 0 0 .8-1.6L19 13.3V9a7 7 0 0 0-7-7Zm0 20a3 3 0 0 0 2.8-2H9.2A3 3 0 0 0 12 22Z"/>
-                </svg>
-                ${overdueCount > 0 ? `<span class="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#C85A53] text-white text-[10px] font-bold flex items-center justify-center">${overdueCount}</span>` : ''}
-              </button>
-            </div>
-          </div>
-        </header>
-
-        <main class="flex-1 max-w-md w-full mx-auto px-4 py-5 pb-24">
-          ${bodyContent}
-        </main>
-
-        <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#EDF5F1]/95 backdrop-blur border-t border-lib-border">
-          <div class="max-w-md mx-auto grid grid-cols-4 px-2">
-            ${navBtn('home', 'Home', `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 3 3 10.5h2.5V20h5v-5.5h3V20h5v-9.5H21L12 3Z"/></svg>`)}
-            ${navBtn('catalog', 'Catalog', `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2V5Zm9-2h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5V3Z"/></svg>`)}
-            ${navBtn('mybooks', 'My Books', `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>`)}
-            ${navBtn('profile', 'Profile', `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.4 0-8 2-8 4.5V21h16v-2.5c0-2.5-3.6-4.5-8-4.5Z"/></svg>`)}
-          </div>
-        </nav>
-
-        ${renderModals()}
-      `;
-    }
-
-    // =========================================================================
-    // UI STATE & ACTIONS
-    // =========================================================================
-    function setAuthMode(mode) {
-      state.authMode = mode;
-      render();
-    }
-
-    function setTab(tab) {
-      state.activeTab = tab;
-      render();
-    }
-
-    function openActivityTab(subTab) {
-      state.activeTab = 'mybooks';
-      state.myBooksSubTab = subTab;
-      render();
-    }
-
-    function setSearchQuery(q) {
-      state.searchQuery = q;
-      render();
-      const input = document.querySelector('input[placeholder*="Search title"]');
-      if (input) {
-        input.focus();
-        const len = input.value.length;
-        input.setSelectionRange(len, len);
-      }
-    }
-
-    function setSelectedCategory(category) {
-      state.selectedCategory = category;
-      render();
-    }
-
-    function setMyBooksSubTab(tab) {
-      state.myBooksSubTab = tab;
-      render();
-    }
-
-    function toggleAddBookModal(open) {
-      state.showAddBookModal = open;
-      render();
-    }
-
-    function togglePasswordModal(open) {
-      state.showPasswordModal = open;
-      render();
-    }
-
-    function toggleAlertsModal(open) {
-      state.showAlertsModal = open;
-      render();
-    }
-
-    function toggleFavorite(bookId) {
-      const idx = state.favorites.indexOf(bookId);
-      if (idx >= 0) {
-        state.favorites.splice(idx, 1);
-      } else {
-        state.favorites.push(bookId);
-      }
-      saveCache();
-      render();
-    }
-
-    async function handleLogin(e) {
-      e.preventDefault();
-      const id = document.getElementById('login-id').value.trim().toUpperCase();
-      const pass = document.getElementById('login-pass').value;
-
-      const user = state.users.find(u => String(u.id).toUpperCase() === id && u.password === pass);
-      if (!user) {
-        showToast('Invalid Roll ID or password.', 'error');
-        return;
-      }
-
-      state.sessionUserId = user.id;
-      state.activeTab = 'home';
-      try { localStorage.setItem(SESSION_KEY, user.id); } catch (_) {}
-      showToast(`Welcome back, ${user.name}!`, 'success');
-      render();
-    }
-
-    async function handleRegister(e) {
-      e.preventDefault();
-      const name = document.getElementById('reg-name').value.trim();
-      const id = document.getElementById('reg-id').value.trim().toUpperCase();
-      const phone = document.getElementById('reg-phone').value.trim();
-      const password = document.getElementById('reg-pass').value;
-
-      if (!name || !id || !password) {
-        showToast('Please fill all required fields.', 'error');
-        return;
-      }
-      if (state.users.some(u => String(u.id).toUpperCase() === id)) {
-        showToast('That Roll ID is already registered.', 'error');
-        return;
-      }
-
-      const user = {
-        id,
-        name,
-        role: 'student',
-        password,
-        phone,
-        college: COLLEGE_NAME
-      };
-
-      state.users.push(user);
-      state.sessionUserId = user.id;
-      state.activeTab = 'home';
-      try { localStorage.setItem(SESSION_KEY, user.id); } catch (_) {}
-      saveCache();
-      showToast('Account created!', 'success');
-      render();
-
-      if (db) {
-        try { await setDoc(doc(db, 'users', user.id), user); } catch (_) {}
-      }
-    }
-
-    function logout() {
-      state.sessionUserId = null;
-      state.activeTab = 'home';
-      state.searchQuery = '';
-      state.selectedCategory = 'All';
-      try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
-      render();
-    }
-
-    async function issueBook(bookId) {
-      const user = getUser();
-      const book = state.books.find(b => b.id === bookId);
-      if (!user || !book) return;
-
-      if (Number(book.available ?? 0) <= 0) {
-        showToast('No copies available.', 'error');
-        return;
-      }
-
-      const alreadyIssued = state.loans.some(
-        l => l.userId === user.id && l.bookId === book.id && l.status === 'Issued'
-      );
-      if (alreadyIssued) {
-        showToast('You already have this book issued.', 'info');
-        return;
-      }
-
-      book.available = Number(book.available) - 1;
-      const loan = {
-        id: 'L' + Date.now(),
-        bookId: book.id,
-        bookTitle: book.title,
-        userId: user.id,
-        userName: user.name,
-        status: 'Issued',
-        issuedOn: formatDate(new Date()),
-        returnedOn: '',
-        createdAt: Date.now()
-      };
-
-      state.loans.unshift(loan);
-      saveCache();
-      showToast(`Issued "${book.title}".`, 'success');
-      render();
-
-      if (db) {
-        try {
-          await setDoc(doc(db, 'loans', loan.id), loan);
-          await updateDoc(doc(db, 'books', book.id), { available: book.available });
-        } catch (_) {}
-      }
-    }
-
-    async function returnBook(loanId) {
-      const loan = state.loans.find(l => l.id === loanId);
-      if (!loan || loan.status === 'Returned') return;
-
-      loan.status = 'Returned';
-      loan.returnedOn = formatDate(new Date());
-
-      const book = state.books.find(b => b.id === loan.bookId);
-      if (book) {
-        const maxTotal = Number(book.total ?? Number(book.available ?? 0) + 1);
-        book.available = Math.min(maxTotal, Number(book.available ?? 0) + 1);
-      }
-
-      saveCache();
-      showToast(`Returned "${loan.bookTitle}".`, 'success');
-      render();
-
-      if (db) {
-        try {
-          await updateDoc(doc(db, 'loans', loan.id), {
-            status: 'Returned',
-            returnedOn: loan.returnedOn
-          });
-          if (book) {
-            await updateDoc(doc(db, 'books', book.id), { available: book.available });
-          }
-        } catch (_) {}
-      }
-    }
-
-    async function handleAddBook(e) {
-      e.preventDefault();
-      const title = document.getElementById('book-title').value.trim();
-      const author = document.getElementById('book-author').value.trim();
-      const category = document.getElementById('book-category').value.trim() || 'General';
-      const copies = Math.max(1, parseInt(document.getElementById('book-copies').value, 10) || 1);
-
-      if (!title || !author) return;
-
-      const book = {
-        id: 'B' + Date.now(),
-        title,
-        author,
-        category,
-        total: copies,
-        available: copies
-      };
-
-      state.books.unshift(book);
-      state.showAddBookModal = false;
-      saveCache();
-      showToast(`Added "${title}".`, 'success');
-      render();
-
-      if (db) {
-        try { await setDoc(doc(db, 'books', book.id), book); } catch (_) {}
-      }
-    }
-
-    async function handleChangePassword(e) {
-      e.preventDefault();
-      const user = getUser();
-      const nextPass = document.getElementById('new-pass').value;
-      if (!user || !nextPass) return;
-
-      user.password = nextPass;
-      state.showPasswordModal = false;
-      saveCache();
-      showToast('Password updated.', 'success');
-      render();
-
-      if (db) {
-        try { await updateDoc(doc(db, 'users', user.id), { password: nextPass }); } catch (_) {}
-      }
-    }
-
-    // =========================================================================
-    // EXPOSE HANDLERS FOR INLINE ONCLICK ATTRIBUTES
-    // =========================================================================
-    Object.assign(window, {
-      setAuthMode,
-      setTab,
-      openActivityTab,
-      setSearchQuery,
-      setSelectedCategory,
-      setMyBooksSubTab,
-      toggleAddBookModal,
-      togglePasswordModal,
-      toggleAlertsModal,
-      toggleFavorite,
-      togglePasswordVisibility,
-      handleLogin,
-      handleRegister,
-      logout,
-      issueBook,
-      returnBook,
-      handleAddBook,
-      handleChangePassword
-    });
-
-    // =========================================================================
-    // INITIALIZE LOCAL CACHE & FIRESTORE REAL-TIME SYNC
-    // =========================================================================
-    loadCache();
-    try {
-      const savedSession = localStorage.getItem(SESSION_KEY);
-      if (savedSession && state.users.some(u => u.id === savedSession)) {
-        state.sessionUserId = savedSession;
-      }
-    } catch (_) {}
-    render();
-
-    try {
-      const fbApp = initializeApp(firebaseConfig);
-      db = getFirestore(fbApp);
-
-      const existingBooks = await getDocs(collection(db, 'books'));
-      if (existingBooks.empty) {
-        for (const b of SEED_BOOKS) await setDoc(doc(db, 'books', b.id), b);
-      }
-
-      const existingUsers = await getDocs(collection(db, 'users'));
-      if (existingUsers.empty) {
-        for (const u of SEED_USERS) await setDoc(doc(db, 'users', u.id), u);
-      }
-
-      onSnapshot(
-        collection(db, 'users'),
-        snap => {
-          const list = [];
-          snap.forEach(d => list.push({ ...d.data(), id: d.id }));
-          if (list.length) state.users = list;
-          syncStatus = 'live';
-          saveCache();
-          render();
-        },
-        () => { syncStatus = 'offline'; render(); }
-      );
-
-      onSnapshot(
-        collection(db, 'books'),
-        snap => {
-          const list = [];
-          snap.forEach(d => list.push({ ...d.data(), id: d.id }));
-          if (list.length) state.books = list;
-          syncStatus = 'live';
-          saveCache();
-          render();
-        },
-        () => { syncStatus = 'offline'; render(); }
-      );
-
-      onSnapshot(
-        collection(db, 'loans'),
-        snap => {
-          const list = [];
-          snap.forEach(d => list.push({ ...d.data(), id: d.id }));
-          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          state.loans = list;
-          syncStatus = 'live';
-          saveCache();
-          render();
-        },
-        () => { syncStatus = 'offline'; render(); }
-      );
-    } catch (_) {
-      syncStatus = 'offline';
-      render();
-    }
-  </script>
-</body>
-</html>
