@@ -1,9 +1,3 @@
-<style>
-  .qa-browse { background: linear-gradient(135deg, #BEECE7 0%, #86D5CE 100%); color: #162925; }
-  .qa-loans  { background: linear-gradient(135deg, #4BA3B5 0%, #1F7E94 100%); color: #FFFFFF; }
-  .qa-profile{ background: linear-gradient(135deg, #F6B288 0%, #EC7B64 100%); color: #FFFFFF; }
-  .qa-alerts { background: linear-gradient(135deg, #A4E7C8 0%, #57CF97 100%); color: #162925; }
-</style>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,24 +15,24 @@
           fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
             plum: {
-              bg: '#1A0710',
-              card: '#2A0D1A',
-              input: '#1E0913',
-              border: '#522035',
-              hover: '#361223'
+              bg: '#F3F8F5',
+              card: '#FFFFFF',
+              input: '#F6FAF8',
+              border: '#D6E4DD',
+              hover: '#EAF3EE'
             },
             magenta: {
-              DEFAULT: '#D81B60',
-              hover: '#C2185B'
+              DEFAULT: '#1D9A78',
+              hover: '#167F63'
             },
             gold: {
-              DEFAULT: '#F4C44E',
-              dim: '#D4A83A'
+              DEFAULT: '#1F7E94',
+              dim: '#176476'
             },
             status: {
-              active: '#1B874B',
-              due: '#C47400',
-              overdue: '#B91C1C'
+              active: '#1D9A78',
+              due: '#C98A1E',
+              overdue: '#D45A52'
             }
           }
         }
@@ -48,15 +42,15 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      background-color: #0D0308;
-      color: #F8F4F5;
+      background: linear-gradient(180deg, #DCE9E3 0%, #F3F8F5 55%, #E3EFEA 100%);
+      color: #162925;
       font-family: 'Inter', sans-serif;
       margin: 0;
       padding: 0;
       min-height: 100vh;
     }
     .app-frame {
-      background-color: #1A0710;
+      background: linear-gradient(180deg, #E5F1EC 0%, #F5FAF7 46%, #E5EFEA 100%);
       min-height: 100vh;
       width: 100%;
       max-width: 480px;
@@ -68,14 +62,18 @@
     }
     @media (min-width: 481px) {
       .app-frame {
-        border-left: 1px solid #3E1627;
-        border-right: 1px solid #3E1627;
-        box-shadow: 0 0 42px rgba(0, 0, 0, 0.85);
+        border-left: 1px solid #C9DBD3;
+        border-right: 1px solid #C9DBD3;
+        box-shadow: 0 18px 48px rgba(22, 41, 37, 0.14);
       }
     }
     .logo-glow {
-      box-shadow: 0 0 20px rgba(244, 196, 78, 0.35), inset 0 0 10px rgba(244, 196, 78, 0.15);
+      box-shadow: 0 6px 18px rgba(22, 41, 37, 0.16);
     }
+    .qa-browse { background: linear-gradient(135deg, #BEECE7 0%, #86D5CE 100%); color: #162925; }
+    .qa-loans  { background: linear-gradient(135deg, #4BA3B5 0%, #1F7E94 100%); color: #FFFFFF; }
+    .qa-profile{ background: linear-gradient(135deg, #F6B288 0%, #EC7B64 100%); color: #FFFFFF; }
+    .qa-alerts { background: linear-gradient(135deg, #A4E7C8 0%, #57CF97 100%); color: #162925; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .floating-group { position: relative; }
@@ -83,25 +81,25 @@
       position: absolute;
       top: -9px;
       left: 12px;
-      background-color: #1A0710;
+      background-color: #F5FAF7;
       padding: 0 6px;
       font-size: 12px;
-      color: #C9B5BC;
+      color: #556B64;
       pointer-events: none;
     }
-    .floating-group:focus-within .floating-label { color: #D81B60; }
+    .floating-group:focus-within .floating-label { color: #1D9A78; }
     .floating-input {
       width: 100%;
-      background: transparent;
-      border: 1.5px solid #522035;
+      background: #FFFFFF;
+      border: 1.5px solid #D6E4DD;
       border-radius: 10px;
       padding: 13px 14px;
-      color: #FFFFFF;
+      color: #162925;
       font-size: 15px;
       outline: none;
       transition: border-color 0.2s;
     }
-    .floating-input:focus { border-color: #D81B60; }
+    .floating-input:focus { border-color: #1D9A78; }
     .fade-in { animation: fadeIn 0.2s ease-out; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(5px); }
@@ -249,36 +247,21 @@
         createdAt: Date.now() - 86400000 * 10
       }
     ];
-    // =========================================================================
-    // SAFE LOCAL STORAGE (with in-memory fallback)
-    // =========================================================================
+
     let memFallback = {};
 
     function safeGet(key) {
-      try {
-        return localStorage.getItem(key);
-      } catch (e) {
-        return memFallback[key] || null;
-      }
+      try { return localStorage.getItem(key); } catch (e) { return memFallback[key] || null; }
     }
-
     function safeSet(key, val) {
       memFallback[key] = val;
-      try {
-        localStorage.setItem(key, val);
-      } catch (e) {}
+      try { localStorage.setItem(key, val); } catch (e) {}
     }
-
     function safeRemove(key) {
       delete memFallback[key];
-      try {
-        localStorage.removeItem(key);
-      } catch (e) {}
+      try { localStorage.removeItem(key); } catch (e) {}
     }
 
-    // =========================================================================
-    // APPLICATION STATE
-    // =========================================================================
     let state = {
       currentUser: null,
       currentTab: 'home',
@@ -337,9 +320,6 @@
 
     loadCache();
 
-    // =========================================================================
-    // FIREBASE INIT & REAL-TIME LISTENERS
-    // =========================================================================
     async function initFirebase() {
       try {
         const app = initializeApp(firebaseConfig);
@@ -438,9 +418,6 @@
       }
     }
 
-    // =========================================================================
-    // AUDIO SYNTHESIS (WEB AUDIO API)
-    // =========================================================================
     function playTone(toneId) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -477,9 +454,6 @@
       } catch (e) {}
     }
 
-    // =========================================================================
-    // HELPERS
-    // =========================================================================
     function escapeHtml(str) {
       return String(str ?? '').replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -510,9 +484,9 @@
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
-      const borderCol = type === 'error' ? '#B91C1C' : type === 'success' ? '#1B874B' : '#F4C44E';
+      const borderCol = type === 'error' ? '#D45A52' : type === 'success' ? '#1D9A78' : '#1F7E94';
       const toast = document.createElement('div');
-      toast.className = 'toast-enter pointer-events-auto bg-[#2D101E] text-white text-sm px-4 py-3 rounded-xl shadow-xl border flex items-center gap-2.5 mb-2';
+      toast.className = 'toast-enter pointer-events-auto bg-[#162925] text-white text-sm px-4 py-3 rounded-xl shadow-xl border flex items-center gap-2.5 mb-2';
       toast.style.borderColor = borderCol;
       toast.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${borderCol}"></span><span>${escapeHtml(message)}</span>`;
       container.innerHTML = '';
@@ -522,10 +496,10 @@
 
     function renderSyncBadge() {
       const isLive = syncStatus === 'live';
-      const dot = isLive ? 'bg-emerald-400' : 'bg-amber-400';
+      const dot = isLive ? 'bg-emerald-600' : 'bg-amber-500';
       const label = isLive ? 'Live Sync' : (syncStatus === 'connecting' ? 'Connecting' : 'Offline');
       return `
-        <span class="inline-flex items-center gap-1.5 bg-plum-bg/80 border border-plum-border/80 rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-[#E6D5DC]">
+        <span class="inline-flex items-center gap-1.5 bg-white/90 border border-[#D6E4DD] rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-[#162925]">
           <span class="w-1.5 h-1.5 rounded-full ${dot}"></span>${label}
         </span>
       `;
@@ -533,9 +507,9 @@
 
     function renderLogo(size = 76) {
       return `
-        <div class="rounded-full bg-black border-2 border-gold logo-glow flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;">
+        <div class="rounded-full bg-[#162925] border-2 border-[#D4AF37] logo-glow flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;">
           <svg viewBox="0 0 64 64" fill="none" style="width:${Math.round(size * 0.62)}px;height:${Math.round(size * 0.62)}px;">
-            <circle cx="32" cy="32" r="26" stroke="#F4C44E" stroke-width="1.5" stroke-opacity="0.7"/>
+            <circle cx="32" cy="32" r="26" stroke="#F4C44E" stroke-width="1.5" stroke-opacity="0.75"/>
             <path d="M32 21C27.5 17.5 21 17 16 19.5V43.5C21 41 27.5 41.5 32 45C36.5 41.5 43 41 48 43.5V19.5C43 17 36.5 17.5 32 21Z" stroke="#F4C44E" stroke-width="2.2" stroke-linejoin="round"/>
             <path d="M32 21V45" stroke="#F4C44E" stroke-width="2.2"/>
             <path d="M20 25.5C23 24.5 26 24.8 28.5 26" stroke="#F4C44E" stroke-width="1.6" stroke-linecap="round"/>
@@ -550,13 +524,13 @@
     function renderAvatar(user, size = 84) {
       const inner = user.avatar
         ? `<img src="${user.avatar}" alt="${escapeHtml(user.name)}" class="w-full h-full object-cover rounded-full" />`
-        : `<span class="font-bold text-white" style="font-size:${Math.round(size * 0.34)}px;">${escapeHtml(getInitials(user.name))}</span>`;
+        : `<span class="font-bold text-[#162925]" style="font-size:${Math.round(size * 0.34)}px;">${escapeHtml(getInitials(user.name))}</span>`;
       return `
         <div class="relative inline-block">
-          <div class="rounded-full bg-magenta border-2 border-gold flex items-center justify-center overflow-hidden shadow-lg" style="width:${size}px;height:${size}px;">
+          <div class="rounded-full bg-[#DCECE5] border-2 border-[#C7DBD2] flex items-center justify-center overflow-hidden shadow-md" style="width:${size}px;height:${size}px;">
             ${inner}
           </div>
-          <label class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-gold text-[#1A0710] flex items-center justify-center cursor-pointer shadow-md border-2 border-[#1A0710] hover:bg-yellow-300 transition" title="Upload profile photo">
+          <label class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-[#E5B82A] text-[#162925] flex items-center justify-center cursor-pointer shadow-md border-2 border-white hover:bg-yellow-300 transition" title="Upload profile photo">
             <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="currentColor">
               <path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>
             </svg>
@@ -569,18 +543,16 @@
     function renderRegBanner(user) {
       if (!user || !user.showRegBanner) return '';
       return `
-        <div class="bg-[#321121] border border-[#5C263E] rounded-2xl px-4 py-3 mb-4 flex items-center gap-3 fade-in">
-          <div class="w-6 h-6 rounded-full bg-gold text-[#1A0710] flex items-center justify-center text-xs font-extrabold shrink-0">i</div>
-          <div class="text-xs sm:text-[13px] text-[#F1E6EA] leading-snug flex-1">
-            Registered! Login ID: '<span class="font-semibold text-white">${escapeHtml(user.id)}</span>' | Password: '<span class="font-semibold text-white">${escapeHtml(user.password)}</span>'
+        <div class="bg-white border border-[#D6E4DD] rounded-2xl px-4 py-3 mb-4 flex items-center gap-3 fade-in shadow-sm">
+          <div class="w-6 h-6 rounded-full bg-[#1D9A78] text-white flex items-center justify-center text-xs font-extrabold shrink-0">i</div>
+          <div class="text-xs sm:text-[13px] text-[#556B64] leading-snug flex-1">
+            Registered! Login ID: '<span class="font-semibold text-[#162925]">${escapeHtml(user.id)}</span>' | Password: '<span class="font-semibold text-[#162925]">${escapeHtml(user.password)}</span>'
           </div>
-          <button onclick="dismissRegBanner()" class="text-[#C9B5BC] hover:text-white p-1 shrink-0" aria-label="Dismiss">✕</button>
+          <button onclick="dismissRegBanner()" class="text-[#556B64] hover:text-[#162925] p-1 shrink-0" aria-label="Dismiss">✕</button>
         </div>
       `;
     }
-    // =========================================================================
-    // AUTH SCREENS
-    // =========================================================================
+
     function renderLoginScreen() {
       const eyeIcon = state.showLoginPassword
         ? `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
@@ -591,30 +563,30 @@
           <div class="flex justify-center mb-4">${renderSyncBadge()}</div>
           <div class="flex flex-col items-center text-center mb-8">
             ${renderLogo(88)}
-            <h1 class="text-gold text-2xl font-extrabold tracking-wide mt-5">SMART LIBRARY</h1>
-            <p class="text-[#C9B5BC] text-sm mt-1">Your Digital College Library</p>
-            <h2 class="text-white text-2xl font-bold mt-7">Welcome Back!</h2>
+            <h1 class="text-[#162925] text-2xl font-extrabold tracking-wide mt-5">SMART LIBRARY</h1>
+            <p class="text-[#556B64] text-sm mt-1">Your Digital College Library</p>
+            <h2 class="text-[#162925] text-2xl font-bold mt-7">Welcome Back!</h2>
           </div>
 
           <form onsubmit="handleLogin(event)" class="space-y-4">
             <input id="login-id" type="text" placeholder="Student Name / ID / Admin ID" required
-              class="w-full bg-transparent border border-plum-border focus:border-magenta rounded-xl px-4 py-3.5 text-white placeholder-[#B89CA6] text-[15px] outline-none transition" />
+              class="w-full bg-white border border-[#D6E4DD] focus:border-[#1D9A78] rounded-xl px-4 py-3.5 text-[#162925] placeholder-[#7B8E87] text-[15px] outline-none transition" />
             <div class="relative">
               <input id="login-pw" type="${state.showLoginPassword ? 'text' : 'password'}" placeholder="Password (Mobile Number for Students)" required
-                class="w-full bg-transparent border border-plum-border focus:border-magenta rounded-xl pl-4 pr-12 py-3.5 text-white placeholder-[#B89CA6] text-[15px] outline-none transition" />
+                class="w-full bg-white border border-[#D6E4DD] focus:border-[#1D9A78] rounded-xl pl-4 pr-12 py-3.5 text-[#162925] placeholder-[#7B8E87] text-[15px] outline-none transition" />
               <button type="button" onclick="toggleLoginPassword()" aria-label="Toggle password visibility"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-[#C9B5BC] hover:text-gold p-1 transition">
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-[#556B64] hover:text-[#162925] p-1 transition">
                 ${eyeIcon}
               </button>
             </div>
             <button type="submit"
-              class="w-full bg-magenta hover:bg-magenta-hover text-white font-bold text-[15px] py-3.5 rounded-full shadow-lg transition flex items-center justify-center gap-2 mt-2">
+              class="w-full bg-[#1D9A78] hover:bg-[#167F63] text-white font-bold text-[15px] py-3.5 rounded-full shadow-md transition flex items-center justify-center gap-2 mt-2">
               LOGIN <span>→</span>
             </button>
           </form>
 
           <div class="text-center mt-6">
-            <button onclick="switchAuth('register')" class="text-gold hover:text-yellow-300 text-sm font-medium transition">
+            <button onclick="switchAuth('register')" class="text-[#1F7E94] hover:text-[#162925] text-sm font-semibold transition">
               New Student? Register Here
             </button>
           </div>
@@ -627,8 +599,8 @@
         <div class="flex-1 flex flex-col justify-center px-6 py-8 fade-in">
           <div class="flex flex-col items-center text-center mb-7">
             ${renderLogo(76)}
-            <h1 class="text-white text-2xl font-bold mt-4">Student Registration</h1>
-            <p class="text-[#C9B5BC] text-sm mt-1.5 leading-snug max-w-[300px]">
+            <h1 class="text-[#162925] text-2xl font-bold mt-4">Student Registration</h1>
+            <p class="text-[#556B64] text-sm mt-1.5 leading-snug max-w-[300px]">
               Your Name will be your ID &amp; Mobile Number your Password
             </p>
           </div>
@@ -652,13 +624,13 @@
             </div>
 
             <button type="submit"
-              class="w-full bg-magenta hover:bg-magenta-hover text-white font-bold text-[15px] py-3.5 rounded-full shadow-lg transition mt-2">
+              class="w-full bg-[#1D9A78] hover:bg-[#167F63] text-white font-bold text-[15px] py-3.5 rounded-full shadow-md transition mt-2">
               REGISTER
             </button>
           </form>
 
           <div class="text-center mt-5">
-            <button onclick="switchAuth('login')" class="text-gold hover:text-yellow-300 text-sm font-medium transition">
+            <button onclick="switchAuth('login')" class="text-[#1F7E94] hover:text-[#162925] text-sm font-semibold transition">
               Already have an account? Login
             </button>
           </div>
@@ -666,9 +638,6 @@
       `;
     }
 
-    // =========================================================================
-    // LOGGED-IN TABS
-    // =========================================================================
     function renderHomeTab(user) {
       const isAdmin = user.role === 'admin';
       const relevantLoans = isAdmin ? state.loans : state.loans.filter(l => l.userId === user.id);
@@ -683,52 +652,52 @@
               ${renderLogo(36)}
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-gold font-extrabold text-base tracking-wide truncate">SMART LIBRARY</span>
-                  ${isAdmin ? '<span class="bg-gold/20 text-gold border border-gold/40 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">Admin</span>' : ''}
+                  <span class="text-[#162925] font-extrabold text-base tracking-wide truncate">SMART LIBRARY</span>
+                  ${isAdmin ? '<span class="bg-[#162925] text-[#F4C44E] text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">Admin</span>' : ''}
                 </div>
                 <div class="mt-0.5">${renderSyncBadge()}</div>
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button onclick="openFavorites()" class="p-2 rounded-full hover:bg-plum-card transition text-magenta" title="Favorites">
+              <button onclick="openFavorites()" class="p-2 rounded-full hover:bg-white/70 transition text-[#E03E6C]" title="Favorites">
                 <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor">
                   <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                 </svg>
               </button>
-              <button onclick="openNotificationsModal()" class="p-2 rounded-full hover:bg-plum-card transition text-gold relative" title="Notifications">
+              <button onclick="openNotificationsModal()" class="p-2 rounded-full hover:bg-white/70 transition text-[#E5B82A] relative" title="Notifications">
                 <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor">
                   <path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
                 </svg>
-                ${(user.notifications || []).length > 0 ? '<span class="w-2 h-2 rounded-full bg-magenta absolute top-2 right-2"></span>' : ''}
+                ${(user.notifications || []).length > 0 ? '<span class="w-2 h-2 rounded-full bg-[#D45A52] absolute top-2 right-2"></span>' : ''}
               </button>
             </div>
           </div>
 
           ${renderRegBanner(user)}
 
-          <div class="bg-plum-card border border-plum-border/60 rounded-2xl p-6 text-center mb-6 shadow-md">
+          <div class="bg-white border border-[#DCE8E2] rounded-2xl p-6 text-center mb-6 shadow-sm">
             ${renderAvatar(user, 82)}
-            <h2 class="text-white text-xl font-bold mt-3">${escapeHtml(user.name)}</h2>
-            <p class="text-[#C9B5BC] text-sm mt-0.5">${escapeHtml(user.id)} • Roll: ${escapeHtml(user.rollNo)}</p>
-            <p class="text-gold text-sm font-medium mt-1">${escapeHtml(user.college)}</p>
+            <h2 class="text-[#162925] text-xl font-bold mt-3">${escapeHtml(user.name)}</h2>
+            <p class="text-[#556B64] text-sm mt-0.5">${escapeHtml(user.id)} • Roll: ${escapeHtml(user.rollNo)}</p>
+            <p class="text-[#1D9A78] text-sm font-medium mt-1">${escapeHtml(user.college)}</p>
             <div class="mt-3">
-              <span class="inline-block bg-status-active text-white text-xs font-semibold px-4 py-1 rounded-full">Active</span>
+              <span class="inline-block bg-[#27AE60] text-white text-xs font-semibold px-4 py-1 rounded-full">Active</span>
             </div>
           </div>
 
           <h3 class="text-[#162925] text-lg font-bold mb-3">${isAdmin ? 'Library Overview (All Loans)' : 'My Library Activity'}</h3>
           <div class="grid grid-cols-3 gap-3 mb-6">
-            <div class="bg-[#FDF7E7] border border-[#EED79A] rounded-2xl p-4 text-center">
-              <div class="text-[#C98A1E] text-2xl font-extrabold">${issuedCount}</div>
-              <div class="text-[#7A6438] text-xs mt-1">Issued</div>
+            <div class="bg-[#FFF8E7] border border-[#EED9A3] rounded-2xl p-4 text-center">
+              <div class="text-[#D48A1C] text-2xl font-extrabold">${issuedCount}</div>
+              <div class="text-[#8E6A32] text-xs mt-1">Issued</div>
             </div>
-            <div class="bg-[#EEF8F5] border border-[#B7DFD4] rounded-2xl p-4 text-center">
+            <div class="bg-[#EBF7F4] border border-[#B5DDD5] rounded-2xl p-4 text-center">
               <div class="text-[#1D9A78] text-2xl font-extrabold">${returnedCount}</div>
-              <div class="text-[#3A6D60] text-xs mt-1">Returned</div>
+              <div class="text-[#2F6F63] text-xs mt-1">Returned</div>
             </div>
-            <div class="bg-[#FDF0EF] border border-[#ECC2BE] rounded-2xl p-4 text-center">
+            <div class="bg-[#FDEEEE] border border-[#EBB9B7] rounded-2xl p-4 text-center">
               <div class="text-[#D45A52] text-2xl font-extrabold">${overdueCount}</div>
-              <div class="text-[#7E433F] text-xs mt-1">Overdue</div>
+              <div class="text-[#9B4944] text-xs mt-1">Overdue</div>
             </div>
           </div>
 
@@ -783,6 +752,7 @@
         </div>
       `;
     }
+
     function renderCatalogTab(user) {
       const isAdmin = user.role === 'admin';
       const q = state.searchQuery.trim().toLowerCase();
@@ -800,23 +770,23 @@
       return `
         <div class="px-4 pt-4 pb-24 fade-in">
           <div class="flex items-center justify-between mb-3">
-            <h1 class="text-white text-xl font-bold">
-              Book Catalogue <span class="text-[#C9B5BC] font-medium text-base">(${state.books.length})</span>
+            <h1 class="text-[#162925] text-xl font-bold">
+              Book Catalogue <span class="text-[#556B64] font-medium text-base">(${state.books.length})</span>
             </h1>
             ${isAdmin ? `
-              <button onclick="openAddBookModal()" class="bg-gold text-[#1A0710] text-xs font-bold px-3.5 py-1.5 rounded-full hover:bg-yellow-300 transition">
+              <button onclick="openAddBookModal()" class="bg-[#162925] text-[#F4C44E] text-xs font-bold px-3.5 py-1.5 rounded-full hover:opacity-90 transition">
                 + Add Book
               </button>
             ` : ''}
           </div>
 
           <div class="relative mb-3">
-            <svg viewBox="0 0 24 24" class="w-5 h-5 text-[#B89CA6] absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 text-[#6F827B] absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
             </svg>
             <input type="text" value="${escapeHtml(state.searchQuery)}" oninput="handleSearch(this.value)"
               placeholder="Search books..."
-              class="w-full bg-transparent border border-plum-border focus:border-magenta rounded-xl pl-11 pr-4 py-3 text-white placeholder-[#B89CA6] text-sm outline-none transition" />
+              class="w-full bg-white border border-[#D6E4DD] focus:border-[#1D9A78] rounded-xl pl-11 pr-4 py-3 text-[#162925] placeholder-[#7B8E87] text-sm outline-none transition" />
           </div>
 
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
@@ -825,12 +795,12 @@
               return `
                 <button onclick="selectCategory('${cat}')"
                   class="shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                    active ? 'bg-[#4C3F52] border-[#6F5E78] text-white' : 'bg-transparent border-plum-border text-[#D6C2C9] hover:border-magenta/60'
+                    active ? 'bg-[#162925] border-[#162925] text-white' : 'bg-white border-[#D6E4DD] text-[#556B64] hover:border-[#1D9A78]'
                   }">${cat}</button>
               `;
             }).join('')}
             ${state.favoritesOnly ? `
-              <button onclick="toggleFavoritesFilter()" class="shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-magenta text-white border border-magenta">
+              <button onclick="toggleFavoritesFilter()" class="shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#E03E6C] text-white border border-[#E03E6C]">
                 ♥ Favorites ×
               </button>
             ` : ''}
@@ -838,7 +808,7 @@
 
           <div class="space-y-3">
             ${filtered.length === 0 ? `
-              <div class="bg-plum-card border border-plum-border/50 rounded-2xl p-8 text-center text-[#C9B5BC] text-sm">
+              <div class="bg-white border border-[#D6E4DD] rounded-2xl p-8 text-center text-[#556B64] text-sm">
                 No books match your search.
               </div>
             ` : filtered.map(book => {
@@ -852,38 +822,38 @@
               const initials = book.title.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 
               return `
-                <div class="bg-plum-card border border-plum-border/50 rounded-2xl p-3.5">
+                <div class="bg-white border border-[#DCE8E2] rounded-2xl p-3.5 shadow-sm">
                   <div class="flex items-start gap-3.5">
-                    <div class="w-14 h-20 rounded-xl shrink-0 flex flex-col items-center justify-center p-1 text-center shadow-md border border-white/10"
+                    <div class="w-14 h-20 rounded-xl shrink-0 flex flex-col items-center justify-center p-1 text-center shadow-sm border border-black/10"
                          style="background: linear-gradient(145deg, ${c1}, ${c2});">
                       <span class="text-white/95 font-extrabold text-sm tracking-wide">${escapeHtml(initials)}</span>
-                      <span class="text-[8px] text-white/75 leading-tight mt-1 line-clamp-2">${escapeHtml(book.category)}</span>
+                      <span class="text-[8px] text-white/80 leading-tight mt-1 line-clamp-2">${escapeHtml(book.category)}</span>
                     </div>
 
                     <div class="flex-1 min-w-0">
-                      <h3 class="text-white font-bold text-[15px] leading-snug">${escapeHtml(book.title)}</h3>
-                      <p class="text-[#C9B5BC] text-xs mt-0.5 truncate">${escapeHtml(book.author)}</p>
-                      <p class="text-gold text-xs font-medium mt-1">${escapeHtml(book.category)} • ★ ${book.rating}</p>
+                      <h3 class="text-[#162925] font-bold text-[15px] leading-snug">${escapeHtml(book.title)}</h3>
+                      <p class="text-[#556B64] text-xs mt-0.5 truncate">${escapeHtml(book.author)}</p>
+                      <p class="text-[#1F7E94] text-xs font-medium mt-1">${escapeHtml(book.category)} • ★ ${book.rating}</p>
                       <span class="inline-block mt-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
                         outOfStock
-                          ? 'bg-red-900/40 text-red-300 border-red-700/60'
-                          : 'bg-emerald-900/40 text-emerald-300 border-emerald-700/60'
+                          ? 'bg-[#FDEEEE] text-[#D45A52] border-[#EBB9B7]'
+                          : 'bg-[#EBF7F4] text-[#1D9A78] border-[#B5DDD5]'
                       }">
                         ${avail} / ${total} available
                       </span>
                     </div>
 
                     <div class="flex flex-col items-end gap-2 shrink-0">
-                      <button onclick="toggleFavorite('${book.id}')" class="p-1 text-lg leading-none ${isFav ? 'text-magenta' : 'text-[#7A5965] hover:text-magenta'}" title="Toggle favorite">
+                      <button onclick="toggleFavorite('${book.id}')" class="p-1 text-lg leading-none ${isFav ? 'text-[#E03E6C]' : 'text-[#9BB0A8] hover:text-[#E03E6C]'}" title="Toggle favorite">
                         ${isFav ? '♥' : '♡'}
                       </button>
                       <button onclick="issueBook('${book.id}')" ${(isIssuedByMe || outOfStock) ? 'disabled' : ''}
                         class="text-xs font-bold px-3 py-1.5 rounded-full transition ${
                           isIssuedByMe
-                            ? 'bg-status-active/25 text-emerald-300 border border-status-active/50 cursor-default'
+                            ? 'bg-[#EBF7F4] text-[#1D9A78] border border-[#B5DDD5] cursor-default'
                             : outOfStock
-                              ? 'bg-[#3D232E] text-[#A98F98] border border-plum-border cursor-not-allowed'
-                              : 'bg-magenta hover:bg-magenta-hover text-white'
+                              ? 'bg-[#EAF0ED] text-[#8DA099] border border-[#D6E4DD] cursor-not-allowed'
+                              : 'bg-[#1D9A78] hover:bg-[#167F63] text-white'
                         }">
                         ${isIssuedByMe ? 'Issued' : outOfStock ? 'Out of Stock' : 'Issue'}
                       </button>
@@ -891,14 +861,14 @@
                   </div>
 
                   ${isAdmin ? `
-                    <div class="mt-3 pt-2.5 border-t border-plum-border/50 flex items-center justify-between gap-2">
+                    <div class="mt-3 pt-2.5 border-t border-[#EAF2EE] flex items-center justify-between gap-2">
                       <div class="flex items-center gap-2">
-                        <span class="text-[11px] text-[#C9B5BC] font-medium">Stock:</span>
-                        <button onclick="adjustStock('${book.id}', -1)" class="w-7 h-7 rounded-lg bg-plum-bg border border-plum-border text-white font-bold text-sm hover:border-magenta transition">−</button>
-                        <span class="text-xs font-bold text-gold min-w-[32px] text-center">${avail}/${total}</span>
-                        <button onclick="adjustStock('${book.id}', 1)" class="w-7 h-7 rounded-lg bg-plum-bg border border-plum-border text-white font-bold text-sm hover:border-gold transition">+</button>
+                        <span class="text-[11px] text-[#556B64] font-medium">Stock:</span>
+                        <button onclick="adjustStock('${book.id}', -1)" class="w-7 h-7 rounded-lg bg-[#F5FAF7] border border-[#D6E4DD] text-[#162925] font-bold text-sm hover:border-[#1D9A78] transition">−</button>
+                        <span class="text-xs font-bold text-[#1F7E94] min-w-[32px] text-center">${avail}/${total}</span>
+                        <button onclick="adjustStock('${book.id}', 1)" class="w-7 h-7 rounded-lg bg-[#F5FAF7] border border-[#D6E4DD] text-[#162925] font-bold text-sm hover:border-[#1D9A78] transition">+</button>
                       </div>
-                      <button onclick="confirmRemoveBook('${book.id}')" class="text-[11px] font-semibold text-red-400 hover:text-red-300 border border-red-800/60 bg-red-950/40 px-3 py-1 rounded-full transition">
+                      <button onclick="confirmRemoveBook('${book.id}')" class="text-[11px] font-semibold text-[#D45A52] hover:opacity-80 border border-[#EBB9B7] bg-[#FDEEEE] px-3 py-1 rounded-full transition">
                         Remove Book
                       </button>
                     </div>
@@ -920,21 +890,21 @@
       return `
         <div class="px-4 pt-4 pb-24 fade-in">
           <div class="flex items-center justify-between gap-2 mb-4">
-            <h1 class="text-white text-xl font-bold">${isAdmin ? 'All Loans & Alerts' : 'My Books & Alerts'}</h1>
-            <button onclick="testOverdueAlert()" class="text-gold hover:text-yellow-300 text-xs font-semibold shrink-0 transition">
+            <h1 class="text-[#162925] text-xl font-bold">${isAdmin ? 'All Loans & Alerts' : 'My Books & Alerts'}</h1>
+            <button onclick="testOverdueAlert()" class="text-[#1F7E94] hover:text-[#162925] text-xs font-semibold shrink-0 transition">
               Test Overdue Alert
             </button>
           </div>
 
           ${renderRegBanner(user)}
 
-          <div class="grid grid-cols-2 border-b border-plum-border mb-4">
+          <div class="grid grid-cols-2 border-b border-[#D6E4DD] mb-4">
             <button onclick="switchMyBooksTab('issued')"
-              class="py-2.5 text-sm font-semibold transition border-b-2 ${state.myBooksTab === 'issued' ? 'text-magenta border-magenta' : 'text-[#C9B5BC] border-transparent'}">
+              class="py-2.5 text-sm font-semibold transition border-b-2 ${state.myBooksTab === 'issued' ? 'text-[#1D9A78] border-[#1D9A78]' : 'text-[#556B64] border-transparent'}">
               ${isAdmin ? `All Issued (${issuedLoans.length})` : `Issued (${issuedLoans.length})`}
             </button>
             <button onclick="switchMyBooksTab('history')"
-              class="py-2.5 text-sm font-semibold transition border-b-2 ${state.myBooksTab === 'history' ? 'text-magenta border-magenta' : 'text-[#C9B5BC] border-transparent'}">
+              class="py-2.5 text-sm font-semibold transition border-b-2 ${state.myBooksTab === 'history' ? 'text-[#1D9A78] border-[#1D9A78]' : 'text-[#556B64] border-transparent'}">
               History (${historyLoans.length})
             </button>
           </div>
@@ -942,27 +912,27 @@
           ${state.myBooksTab === 'issued' ? `
             <div class="space-y-3">
               ${issuedLoans.length === 0 ? `
-                <div class="bg-plum-card border border-plum-border/50 rounded-2xl p-8 text-center text-[#C9B5BC] text-sm">
+                <div class="bg-white border border-[#D6E4DD] rounded-2xl p-8 text-center text-[#556B64] text-sm">
                   No active issued books.
                   <div class="mt-3">
-                    <button onclick="switchTab('catalog')" class="bg-magenta hover:bg-magenta-hover text-white text-xs font-bold px-4 py-2 rounded-full">Browse Catalog</button>
+                    <button onclick="switchTab('catalog')" class="bg-[#1D9A78] hover:bg-[#167F63] text-white text-xs font-bold px-4 py-2 rounded-full">Browse Catalog</button>
                   </div>
                 </div>
               ` : issuedLoans.map(item => `
-                <div class="bg-plum-card border border-plum-border/50 rounded-2xl p-4">
+                <div class="bg-white border border-[#DCE8E2] rounded-2xl p-4 shadow-sm">
                   <div class="flex items-start justify-between gap-3">
                     <div>
-                      <h3 class="text-gold font-bold text-base leading-snug">${escapeHtml(item.bookTitle)}</h3>
-                      ${isAdmin ? `<p class="text-[#F1E6EA] text-xs mt-0.5">Student: <span class="font-semibold">${escapeHtml(item.userName)}</span> (${escapeHtml(item.userId)})</p>` : ''}
+                      <h3 class="text-[#162925] font-bold text-base leading-snug">${escapeHtml(item.bookTitle)}</h3>
+                      ${isAdmin ? `<p class="text-[#556B64] text-xs mt-0.5">Student: <span class="font-semibold text-[#162925]">${escapeHtml(item.userName)}</span> (${escapeHtml(item.userId)})</p>` : ''}
                     </div>
                     <span class="shrink-0 text-[11px] font-bold text-white px-3 py-1 rounded-full ${item.status === 'overdue' ? 'bg-status-overdue' : 'bg-status-due'}">
                       ${item.status === 'overdue' ? 'Overdue' : 'Due in 7 Days'}
                     </span>
                   </div>
-                  <p class="text-[#D6C2C9] text-xs mt-2">Issued On: ${escapeHtml(item.issuedOn)}</p>
-                  <p class="text-[#D6C2C9] text-xs mt-1">Due On: ${escapeHtml(item.dueOn)}</p>
+                  <p class="text-[#556B64] text-xs mt-2">Issued On: ${escapeHtml(item.issuedOn)}</p>
+                  <p class="text-[#556B64] text-xs mt-1">Due On: ${escapeHtml(item.dueOn)}</p>
                   <button onclick="markReturned('${item.id}')"
-                    class="mt-3.5 bg-magenta hover:bg-magenta-hover text-white text-xs font-bold px-5 py-2.5 rounded-full shadow transition">
+                    class="mt-3.5 bg-[#1D9A78] hover:bg-[#167F63] text-white text-xs font-bold px-5 py-2.5 rounded-full shadow transition">
                     Mark Returned
                   </button>
                 </div>
@@ -971,20 +941,20 @@
           ` : `
             <div class="space-y-3">
               ${historyLoans.length === 0 ? `
-                <div class="bg-plum-card border border-plum-border/50 rounded-2xl p-8 text-center text-[#C9B5BC] text-sm">
+                <div class="bg-white border border-[#D6E4DD] rounded-2xl p-8 text-center text-[#556B64] text-sm">
                   No returned books in history yet.
                 </div>
               ` : historyLoans.map(item => `
-                <div class="bg-plum-card border border-plum-border/50 rounded-2xl p-4">
+                <div class="bg-white border border-[#DCE8E2] rounded-2xl p-4 shadow-sm">
                   <div class="flex items-start justify-between gap-3">
                     <div>
-                      <h3 class="text-white font-bold text-base leading-snug">${escapeHtml(item.bookTitle)}</h3>
-                      ${isAdmin ? `<p class="text-[#C9B5BC] text-xs mt-0.5">Student: ${escapeHtml(item.userName)} (${escapeHtml(item.userId)})</p>` : ''}
+                      <h3 class="text-[#162925] font-bold text-base leading-snug">${escapeHtml(item.bookTitle)}</h3>
+                      ${isAdmin ? `<p class="text-[#556B64] text-xs mt-0.5">Student: ${escapeHtml(item.userName)} (${escapeHtml(item.userId)})</p>` : ''}
                     </div>
                     <span class="shrink-0 text-[11px] font-bold text-white px-3 py-1 rounded-full bg-status-active">Returned</span>
                   </div>
-                  <p class="text-[#C9B5BC] text-xs mt-2">Issued On: ${escapeHtml(item.issuedOn)}</p>
-                  <p class="text-[#C9B5BC] text-xs mt-1">Returned On: ${escapeHtml(item.returnedOn)}</p>
+                  <p class="text-[#556B64] text-xs mt-2">Issued On: ${escapeHtml(item.issuedOn)}</p>
+                  <p class="text-[#556B64] text-xs mt-1">Returned On: ${escapeHtml(item.returnedOn)}</p>
                 </div>
               `).join('')}
             </div>
@@ -997,14 +967,14 @@
       const toneObj = NOTIFICATION_TONES.find(t => t.id === user.tone) || NOTIFICATION_TONES[0];
       return `
         <div class="px-4 pt-4 pb-24 fade-in">
-          <h1 class="text-white text-xl font-bold text-center mb-4">My Profile</h1>
+          <h1 class="text-[#162925] text-xl font-bold text-center mb-4">My Profile</h1>
 
-          <div class="flex flex-col items-center text-center mb-5">
+          <div class="bg-white border border-[#DCE8E2] rounded-2xl p-5 flex flex-col items-center text-center mb-5 shadow-sm">
             ${renderAvatar(user, 86)}
-            <h2 class="text-gold text-xl font-bold mt-3">${escapeHtml(user.name)}</h2>
-            <p class="text-[#D6C2C9] text-sm mt-0.5">ID: ${escapeHtml(user.id)} • Roll: ${escapeHtml(user.rollNo)}</p>
-            <p class="text-gold text-sm font-medium mt-0.5">${escapeHtml(user.college)}</p>
-            <p class="text-[#D6C2C9] text-sm mt-0.5">${escapeHtml(user.mobile)}</p>
+            <h2 class="text-[#162925] text-xl font-bold mt-3">${escapeHtml(user.name)}</h2>
+            <p class="text-[#556B64] text-sm mt-0.5">ID: ${escapeHtml(user.id)} • Roll: ${escapeHtml(user.rollNo)}</p>
+            <p class="text-[#1D9A78] text-sm font-medium mt-0.5">${escapeHtml(user.college)}</p>
+            <p class="text-[#556B64] text-sm mt-0.5">${escapeHtml(user.mobile)}</p>
           </div>
 
           ${renderRegBanner(user)}
@@ -1026,29 +996,29 @@
               <label class="floating-label">Mobile Number</label>
               <input id="prof-mobile" type="tel" value="${escapeHtml(user.mobile)}" required class="floating-input" />
             </div>
-            <button type="submit" class="w-full bg-magenta hover:bg-magenta-hover text-white font-bold text-sm py-3.5 rounded-full shadow-lg transition">
+            <button type="submit" class="w-full bg-[#1D9A78] hover:bg-[#167F63] text-white font-bold text-sm py-3.5 rounded-full shadow-md transition">
               Save Profile
             </button>
           </form>
 
-          <div class="bg-plum-card border border-plum-border/50 rounded-2xl p-4 mb-5">
-            <h3 class="text-gold font-bold text-base">Overdue Notification Tone</h3>
-            <p class="text-[#C9B5BC] text-xs mt-1 mb-3">Current: ${escapeHtml(toneObj.name)}</p>
-            <button onclick="openToneModal()" class="w-full bg-magenta hover:bg-magenta-hover text-white font-bold text-sm py-3 rounded-full transition">
+          <div class="bg-white border border-[#DCE8E2] rounded-2xl p-4 mb-5 shadow-sm">
+            <h3 class="text-[#162925] font-bold text-base">Overdue Notification Tone</h3>
+            <p class="text-[#556B64] text-xs mt-1 mb-3">Current: ${escapeHtml(toneObj.name)}</p>
+            <button onclick="openToneModal()" class="w-full bg-[#162925] hover:opacity-95 text-white font-bold text-sm py-3 rounded-full transition">
               Choose Notifying Tone
             </button>
           </div>
 
           <form onsubmit="changePassword(event)" class="space-y-3 mb-4">
             <input id="new-pw" type="password" placeholder="New Password" required minlength="4"
-              class="w-full bg-transparent border border-plum-border focus:border-magenta rounded-xl px-4 py-3.5 text-white placeholder-[#B89CA6] text-sm outline-none transition" />
-            <button type="submit" class="w-full bg-magenta hover:bg-magenta-hover text-white font-bold text-sm py-3.5 rounded-full shadow-lg transition">
+              class="w-full bg-white border border-[#D6E4DD] focus:border-[#1D9A78] rounded-xl px-4 py-3.5 text-[#162925] placeholder-[#7B8E87] text-sm outline-none transition" />
+            <button type="submit" class="w-full bg-[#1D9A78] hover:bg-[#167F63] text-white font-bold text-sm py-3.5 rounded-full shadow-md transition">
               Change Password
             </button>
           </form>
 
           <button onclick="handleLogout()"
-            class="w-full bg-transparent hover:bg-plum-card border border-plum-border text-magenta font-bold text-sm py-3 rounded-full transition">
+            class="w-full bg-[#FDEEEE] hover:bg-[#FADEDE] border border-[#EBB9B7] text-[#D45A52] font-bold text-sm py-3 rounded-full transition">
             Logout
           </button>
         </div>
@@ -1063,24 +1033,22 @@
         { id: 'profile', label: 'Profile', icon: '<path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5.33 0-8 2.67-8 4v2h16v-2c0-1.33-2.67-4-8-4z"/>' }
       ];
       return `
-        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-[#1E0812]/95 backdrop-blur-md border-t border-plum-border/60 px-2 py-2 flex items-center justify-around z-40">
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-[#DCE6E2]/95 backdrop-blur-md border-t border-[#C5D5CE] px-2 py-2 flex items-center justify-around z-40">
           ${items.map(it => {
             const active = state.currentTab === it.id;
             return `
               <button onclick="switchTab('${it.id}')" class="flex flex-col items-center gap-1 flex-1 transition">
-                <div class="px-4 py-1 rounded-full transition ${active ? 'bg-[#46364A] text-white' : 'text-[#C9B5BC]'}">
+                <div class="px-4 py-1 rounded-full transition ${active ? 'bg-[#C4D5CE] text-[#162925]' : 'text-[#5A6D67]'}">
                   <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor">${it.icon}</svg>
                 </div>
-                <span class="text-[11px] font-medium ${active ? 'text-white' : 'text-[#C9B5BC]'}">${it.label}</span>
+                <span class="text-[11px] font-medium ${active ? 'text-[#162925]' : 'text-[#5A6D67]'}">${it.label}</span>
               </button>
             `;
           }).join('')}
         </nav>
       `;
     }
-    // =========================================================================
-    // MODALS
-    // =========================================================================
+
     function closeModal() {
       document.getElementById('modal-container').innerHTML = '';
     }
@@ -1090,18 +1058,18 @@
       if (!user) return;
       const list = user.notifications || [];
       document.getElementById('modal-container').innerHTML = `
-        <div class="fixed inset-0 bg-black/75 z-50 flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
-          <div class="bg-plum-card border border-plum-border rounded-2xl w-full max-w-[440px] p-5 fade-in">
+        <div class="fixed inset-0 bg-[#162925]/45 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+          <div class="bg-[#F5FAF7] border border-[#D6E4DD] rounded-2xl w-full max-w-[440px] p-5 fade-in shadow-xl">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="text-gold font-bold text-lg">Notifications</h3>
-              <button onclick="closeModal()" class="text-[#C9B5BC] hover:text-white p-1">✕</button>
+              <h3 class="text-[#162925] font-bold text-lg">Notifications</h3>
+              <button onclick="closeModal()" class="text-[#556B64] hover:text-[#162925] p-1">✕</button>
             </div>
             <div class="space-y-2.5 max-h-[60vh] overflow-y-auto">
-              ${list.length === 0 ? '<p class="text-[#C9B5BC] text-sm text-center py-6">No notifications.</p>' :
+              ${list.length === 0 ? '<p class="text-[#556B64] text-sm text-center py-6">No notifications.</p>' :
                 list.map(n => `
-                  <div class="bg-plum-bg border border-plum-border/50 rounded-xl p-3">
-                    <p class="text-white text-sm">${escapeHtml(n.text)}</p>
-                    <p class="text-[#A98F98] text-[11px] mt-1">${escapeHtml(n.time)}</p>
+                  <div class="bg-white border border-[#DCE8E2] rounded-xl p-3">
+                    <p class="text-[#162925] text-sm">${escapeHtml(n.text)}</p>
+                    <p class="text-[#6F827B] text-[11px] mt-1">${escapeHtml(n.time)}</p>
                   </div>
                 `).join('')}
             </div>
@@ -1114,23 +1082,23 @@
       const user = getUser();
       if (!user) return;
       document.getElementById('modal-container').innerHTML = `
-        <div class="fixed inset-0 bg-black/75 z-50 flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
-          <div class="bg-plum-card border border-plum-border rounded-2xl w-full max-w-[440px] p-5 fade-in">
+        <div class="fixed inset-0 bg-[#162925]/45 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+          <div class="bg-[#F5FAF7] border border-[#D6E4DD] rounded-2xl w-full max-w-[440px] p-5 fade-in shadow-xl">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="text-gold font-bold text-lg">Choose Notification Tone</h3>
-              <button onclick="closeModal()" class="text-[#C9B5BC] hover:text-white p-1">✕</button>
+              <h3 class="text-[#162925] font-bold text-lg">Choose Notification Tone</h3>
+              <button onclick="closeModal()" class="text-[#556B64] hover:text-[#162925] p-1">✕</button>
             </div>
             <div class="space-y-2.5">
               ${NOTIFICATION_TONES.map(t => `
                 <button onclick="selectTone('${t.id}')"
                   class="w-full text-left p-3.5 rounded-xl border transition flex items-center justify-between ${
-                    user.tone === t.id ? 'bg-magenta/15 border-magenta' : 'bg-plum-bg border-plum-border/60 hover:border-gold/50'
+                    user.tone === t.id ? 'bg-[#EBF7F4] border-[#1D9A78]' : 'bg-white border-[#D6E4DD] hover:border-[#1D9A78]/60'
                   }">
                   <div>
-                    <div class="text-white font-semibold text-sm">${escapeHtml(t.name)}</div>
-                    <div class="text-[#C9B5BC] text-xs mt-0.5">${escapeHtml(t.desc)}</div>
+                    <div class="text-[#162925] font-semibold text-sm">${escapeHtml(t.name)}</div>
+                    <div class="text-[#556B64] text-xs mt-0.5">${escapeHtml(t.desc)}</div>
                   </div>
-                  <span class="text-gold text-xs font-bold">${user.tone === t.id ? 'Selected' : 'Preview'}</span>
+                  <span class="text-[#1F7E94] text-xs font-bold">${user.tone === t.id ? 'Selected' : 'Preview'}</span>
                 </button>
               `).join('')}
             </div>
@@ -1141,29 +1109,29 @@
 
     function openAddBookModal() {
       document.getElementById('modal-container').innerHTML = `
-        <div class="fixed inset-0 bg-black/75 z-50 flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
-          <div class="bg-plum-card border border-plum-border rounded-2xl w-full max-w-[440px] p-5 fade-in">
+        <div class="fixed inset-0 bg-[#162925]/45 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+          <div class="bg-[#F5FAF7] border border-[#D6E4DD] rounded-2xl w-full max-w-[440px] p-5 fade-in shadow-xl">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="text-gold font-bold text-lg">Add New Book (Admin)</h3>
-              <button onclick="closeModal()" class="text-[#C9B5BC] hover:text-white p-1">✕</button>
+              <h3 class="text-[#162925] font-bold text-lg">Add New Book (Admin)</h3>
+              <button onclick="closeModal()" class="text-[#556B64] hover:text-[#162925] p-1">✕</button>
             </div>
             <form onsubmit="handleAddBook(event)" class="space-y-3">
-              <input id="ab-title" type="text" placeholder="Book Title" required class="w-full bg-plum-bg border border-plum-border focus:border-magenta rounded-xl px-3.5 py-2.5 text-white text-sm outline-none" />
-              <input id="ab-author" type="text" placeholder="Author Name" required class="w-full bg-plum-bg border border-plum-border focus:border-magenta rounded-xl px-3.5 py-2.5 text-white text-sm outline-none" />
-              <select id="ab-cat" class="w-full bg-plum-bg border border-plum-border focus:border-magenta rounded-xl px-3.5 py-2.5 text-white text-sm outline-none">
+              <input id="ab-title" type="text" placeholder="Book Title" required class="w-full bg-white border border-[#D6E4DD] focus:border-[#1D9A78] rounded-xl px-3.5 py-2.5 text-[#162925] text-sm outline-none" />
+              <input id="ab-author" type="text" placeholder="Author Name" required class="w-full bg-white border border-[#D6E4DD] focus:border-[#1D9A78] rounded-xl px-3.5 py-2.5 text-[#162925] text-sm outline-none" />
+              <select id="ab-cat" class="w-full bg-white border border-[#D6E4DD] focus:border-[#1D9A78] rounded-xl px-3.5 py-2.5 text-[#162925] text-sm outline-none">
                 ${CATEGORIES.filter(c => c !== 'All').map(c => `<option value="${c}">${c}</option>`).join('')}
               </select>
               <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label class="text-[11px] text-[#C9B5BC] block mb-1">Rating (1–5)</label>
-                  <input id="ab-rating" type="number" step="0.1" min="1" max="5" value="4.7" required class="w-full bg-plum-bg border border-plum-border focus:border-magenta rounded-xl px-3.5 py-2.5 text-white text-sm outline-none" />
+                  <label class="text-[11px] text-[#556B64] block mb-1">Rating (1–5)</label>
+                  <input id="ab-rating" type="number" step="0.1" min="1" max="5" value="4.7" required class="w-full bg-white border border-[#D6E4DD] focus:border-[#1D9A78] rounded-xl px-3.5 py-2.5 text-[#162925] text-sm outline-none" />
                 </div>
                 <div>
-                  <label class="text-[11px] text-[#C9B5BC] block mb-1">Total Copies</label>
-                  <input id="ab-copies" type="number" min="1" max="100" value="3" required class="w-full bg-plum-bg border border-plum-border focus:border-magenta rounded-xl px-3.5 py-2.5 text-white text-sm outline-none" />
+                  <label class="text-[11px] text-[#556B64] block mb-1">Total Copies</label>
+                  <input id="ab-copies" type="number" min="1" max="100" value="3" required class="w-full bg-white border border-[#D6E4DD] focus:border-[#1D9A78] rounded-xl px-3.5 py-2.5 text-[#162925] text-sm outline-none" />
                 </div>
               </div>
-              <button type="submit" class="w-full bg-magenta hover:bg-magenta-hover text-white font-bold text-sm py-3 rounded-full transition mt-1">
+              <button type="submit" class="w-full bg-[#1D9A78] hover:bg-[#167F63] text-white font-bold text-sm py-3 rounded-full transition mt-1">
                 Add to Catalogue
               </button>
             </form>
@@ -1176,24 +1144,21 @@
       const book = state.books.find(b => b.id === bookId);
       if (!book) return;
       document.getElementById('modal-container').innerHTML = `
-        <div class="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
-          <div class="bg-plum-card border border-plum-border rounded-2xl w-full max-w-[380px] p-5 fade-in text-center">
-            <h3 class="text-white font-bold text-lg">Remove Book?</h3>
-            <p class="text-[#C9B5BC] text-sm mt-2">
-              Are you sure you want to delete <span class="text-gold font-semibold">"${escapeHtml(book.title)}"</span> from the catalogue?
+        <div class="fixed inset-0 bg-[#162925]/45 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+          <div class="bg-[#F5FAF7] border border-[#D6E4DD] rounded-2xl w-full max-w-[380px] p-5 fade-in text-center shadow-xl">
+            <h3 class="text-[#162925] font-bold text-lg">Remove Book?</h3>
+            <p class="text-[#556B64] text-sm mt-2">
+              Are you sure you want to delete <span class="text-[#162925] font-semibold">"${escapeHtml(book.title)}"</span> from the catalogue?
             </p>
             <div class="grid grid-cols-2 gap-3 mt-5">
-              <button onclick="closeModal()" class="py-2.5 rounded-full border border-plum-border text-[#D6C2C9] font-semibold text-sm hover:bg-plum-hover transition">Cancel</button>
-              <button onclick="removeBook('${book.id}')" class="py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition">Delete</button>
+              <button onclick="closeModal()" class="py-2.5 rounded-full border border-[#D6E4DD] bg-white text-[#556B64] font-semibold text-sm hover:bg-[#EAF3EE] transition">Cancel</button>
+              <button onclick="removeBook('${book.id}')" class="py-2.5 rounded-full bg-[#D45A52] hover:opacity-90 text-white font-bold text-sm transition">Delete</button>
             </div>
           </div>
         </div>
       `;
     }
 
-    // =========================================================================
-    // ACTIONS (Synced to Firestore + Local Cache)
-    // =========================================================================
     function toggleLoginPassword() {
       state.showLoginPassword = !state.showLoginPassword;
       const input = document.getElementById('login-pw');
@@ -1600,9 +1565,6 @@
       closeModal, saveProfile, changePassword, handleAvatarUpload
     });
 
-    // =========================================================================
-    // MAIN RENDER
-    // =========================================================================
     function render() {
       const root = document.getElementById('app');
       if (!root) return;
