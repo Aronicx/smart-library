@@ -275,9 +275,21 @@
 
     function generate5Code() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const activeCodes = new Set(
+        (state?.requests || []).filter(r => r.status === 'pending').map(r => r.code)
+      );
       let out = '';
-      for (let i = 0; i < 5; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      let guard = 0;
+      do {
+        out = '';
+        for (let i = 0; i < 5; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        guard += 1;
+      } while (activeCodes.has(out) && guard < 25);
       return out;
+    }
+
+    function isValidMobile(val) {
+      return /^\d{10}$/.test(String(val || '').trim());
     }
 
     function formatRemaining(ms) {
@@ -659,7 +671,7 @@
             <input id="login-id" type="text" placeholder="Student Name / ID / Admin ID" required
               class="w-full bg-white border border-[#D6E4DD] focus:border-[#1D9A78] rounded-xl px-4 py-3.5 text-[#162925] placeholder-[#7B8E87] text-[15px] outline-none transition" />
             <div class="relative">
-              <input id="login-pw" type="${state.showLoginPassword ? 'text' : 'password'}" placeholder="Password (Mobile Number for Students)" required
+              <input id="login-pw" type="${state.showLoginPassword ? 'text' : 'password'}" placeholder="Password" required
                 class="w-full bg-white border border-[#D6E4DD] focus:border-[#1D9A78] rounded-xl pl-4 pr-12 py-3.5 text-[#162925] placeholder-[#7B8E87] text-[15px] outline-none transition" />
               <button type="button" onclick="toggleLoginPassword()" aria-label="Toggle password visibility"
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-[#556B64] hover:text-[#162925] p-1 transition">
@@ -688,7 +700,7 @@
             ${renderLogo(76)}
             <h1 class="text-[#162925] text-2xl font-bold mt-4">Student Registration</h1>
             <p class="text-[#556B64] text-sm mt-1.5 leading-snug max-w-[300px]">
-              Your Name will be your ID &amp; Mobile Number your Password
+              Your Name will be your ID — set a separate Password &amp; 10-digit Mobile Number
             </p>
           </div>
 
@@ -706,8 +718,13 @@
               <input id="reg-college" type="text" placeholder="e.g. National College" required class="floating-input" />
             </div>
             <div class="floating-group">
-              <label class="floating-label">Mobile Number (becomes Password)</label>
-              <input id="reg-mobile" type="tel" placeholder="e.g. 9876543210" required class="floating-input" />
+              <label class="floating-label">Mobile Number (10 digits)</label>
+              <input id="reg-mobile" type="tel" maxlength="10" pattern="[0-9]{10}" inputmode="numeric"
+                placeholder="e.g. 9876543210" required class="floating-input" />
+            </div>
+            <div class="floating-group">
+              <label class="floating-label">Password</label>
+              <input id="reg-pw" type="password" minlength="4" placeholder="Create a password" required class="floating-input" />
             </div>
 
             <button type="submit"
@@ -1127,7 +1144,7 @@
             <h2 class="text-[#162925] text-xl font-bold mt-3">${escapeHtml(user.name)}</h2>
             <p class="text-[#556B64] text-sm mt-0.5">ID: ${escapeHtml(user.id)} • Roll: ${escapeHtml(user.rollNo)}</p>
             <p class="text-[#1D9A78] text-sm font-medium mt-0.5">${escapeHtml(user.college)}</p>
-            <p class="text-[#556B64] text-sm mt-0.5">${escapeHtml(user.mobile)}</p>
+            <p class="text-[#556B64] text-sm mt-0.5">${escapeHtml(user.mobile || 'Missing 10-digit phone')}</p>
           </div>
 
           ${renderRegBanner(user)}
@@ -1146,8 +1163,9 @@
               <input id="prof-college" type="text" value="${escapeHtml(user.college)}" required class="floating-input" />
             </div>
             <div class="floating-group">
-              <label class="floating-label">Mobile Number</label>
-              <input id="prof-mobile" type="tel" value="${escapeHtml(user.mobile)}" required class="floating-input" />
+              <label class="floating-label">Mobile Number (10 digits)</label>
+              <input id="prof-mobile" type="tel" maxlength="10" pattern="[0-9]{10}" inputmode="numeric"
+                value="${escapeHtml(user.mobile || '')}" required class="floating-input" />
             </div>
             <button type="submit" class="w-full bg-[#1D9A78] hover:bg-[#167F63] text-white font-bold text-sm py-3.5 rounded-full shadow-md transition">
               Save Profile
@@ -1420,7 +1438,13 @@
       const rollNo = document.getElementById('reg-roll').value.trim();
       const college = document.getElementById('reg-college').value.trim();
       const mobile = document.getElementById('reg-mobile').value.trim();
-      if (!name || !rollNo || !college || !mobile) return;
+      const password = document.getElementById('reg-pw').value.trim();
+      if (!name || !rollNo || !college || !mobile || !password) return;
+
+      if (!isValidMobile(mobile)) {
+        showToast('Please enter a valid 10-digit mobile number.', 'error');
+        return;
+      }
 
       const existing = Object.keys(state.users).find(k => k.toLowerCase() === name.toLowerCase());
       if (existing) {
@@ -1434,7 +1458,7 @@
         rollNo,
         college,
         mobile,
-        password: mobile,
+        password,
         role: 'student',
         avatar: null,
         tone: 'default',
@@ -1521,6 +1545,12 @@
       const user = getUser();
       const book = state.books.find(b => b.id === bookId);
       if (!user || !book) return;
+      if (!isValidMobile(user.mobile)) {
+        showToast('Add a 10-digit phone number in your Profile before issuing books.', 'error');
+        state.currentTab = 'profile';
+        render();
+        return;
+      }
       if ((book.availableCopies || 0) <= 0) {
         showToast('This book is currently out of stock.', 'error');
         return;
@@ -1610,6 +1640,12 @@
     async function requestBookIssue(bookId) {
       const user = getUser();
       if (!user) return;
+      if (!isValidMobile(user.mobile)) {
+        showToast('Add a 10-digit phone number in your Profile to request books.', 'error');
+        state.currentTab = 'profile';
+        render();
+        return;
+      }
       const book = state.books.find(b => b.id === bookId);
       if (!book) return;
 
@@ -1969,10 +2005,15 @@
       e.preventDefault();
       const user = getUser();
       if (!user) return;
+      const mobile = document.getElementById('prof-mobile').value.trim();
+      if (!isValidMobile(mobile)) {
+        showToast('Mobile number must be exactly 10 digits.', 'error');
+        return;
+      }
       user.name = document.getElementById('prof-name').value.trim();
       user.rollNo = document.getElementById('prof-roll').value.trim();
       user.college = document.getElementById('prof-college').value.trim();
-      user.mobile = document.getElementById('prof-mobile').value.trim();
+      user.mobile = mobile;
       saveCache();
       showToast('Profile saved successfully!', 'success');
       render();
